@@ -356,9 +356,16 @@ HL_API hl_runtime_obj *hl_get_obj_proto( hl_type *ot ) {
 		return t;
 	}
 
+	#ifdef HL_LEGACY_HLC
+	// haxe 4.3 emits standalone hl_type globals, without inline slots
+	void **fptr = (void**)hl_malloc(alloc, (t->nproto + 1) * sizeof(void*));
+	if( p && p->nproto )
+		memcpy(fptr, o->super->vobj_table, p->nproto * sizeof(void*));
+	#else
 	void **fptr = hl_vobj_proto(ot);
 	if( p )
 		memcpy(fptr, hl_vobj_proto(o->super), p->nproto * sizeof(void*));
+	#endif
 	for(i=0;i<o->nproto;i++) {
 		hl_obj_proto *pr = o->proto + i;
 		if( pr->pindex >= 0 ) fptr[pr->pindex] = m->functions_ptrs[pr->findex];

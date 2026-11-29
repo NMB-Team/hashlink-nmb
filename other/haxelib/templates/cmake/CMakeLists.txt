@@ -261,7 +261,7 @@ list(APPEND HLC_NATIVE_LINK_LIBRARIES "${_native_lib}")
 list(REMOVE_DUPLICATES HLC_NATIVE_LINK_LIBRARIES)
 target_link_libraries(hlc_app PRIVATE ${HLC_NATIVE_LINK_LIBRARIES})
 
-if(UNIX AND NOT APPLE)
+if(UNIX)
 	set(_hlc_needs_libuv FALSE)
 
 	foreach(_native_lib IN LISTS HLC_NATIVE_LINK_LIBRARIES)

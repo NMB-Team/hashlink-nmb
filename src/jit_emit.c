@@ -174,7 +174,11 @@ struct _emit_ctx {
 #define LOAD_MEM(v, offs, t) emit_load_mem(ctx, v, offs, t, t)
 #define LOAD_MEM_PTR(v, offs) LOAD_MEM(v, offs, &hlt_bytes)
 #define STORE_MEM(to, offs, v) emit_store_mem(ctx, to, offs, v)
+#ifdef HL_LEGACY_HLC
+#define LOAD_OBJ_METHOD(obj,id) LOAD_MEM_PTR(LOAD_MEM_PTR(LOAD_MEM_PTR(obj,0),offsetof(hl_type,vobj_table)),HL_WSIZE*(id))
+#else
 #define LOAD_OBJ_METHOD(obj,id) LOAD_MEM_PTR(LOAD_MEM_PTR(obj,0),sizeof(hl_type)+HL_WSIZE*(id))
+#endif
 #define OFFSET(base,index,mult,offset) emit_gen_ext(ctx, LEA, base, index, M_PTR, (mult) | ((offset) << 8))
 #define BREAK() emit_gen(ctx, DEBUG_BREAK, UNUSED, UNUSED, 0)
 #define GET_MODE(r) emit_get_mode(ctx,r)
