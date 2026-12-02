@@ -398,7 +398,7 @@ int update_create_stage(char stage[UPDATE_PATH_MAX]) {
 			*p = '/';
 	return ok;
 #else
-	strcpy(stage, "/tmp/hl-update-XXXXXX");
+	strcpy(stage, "/tmp/minta-update-XXXXXX");
 	if (mkdtemp(stage))
 		return 1;
 	stage[0] = 0;
@@ -408,7 +408,7 @@ int update_create_stage(char stage[UPDATE_PATH_MAX]) {
 
 int update_write_stage_owner(const char* stage, const char* root) {
 	char path[UPDATE_PATH_MAX];
-	if (!update_path_join(path, sizeof(path), stage, ".hl-update-owner"))
+	if (!update_path_join(path, sizeof(path), stage, ".minta-update-owner"))
 		return 0;
 	FILE* file = open_file(path,
 #ifdef _WIN32
@@ -874,7 +874,7 @@ typedef struct {
 } update_operation;
 
 static int operation_path(char* out, size_t capacity, const char* destination, const char* suffix, unsigned pid) {
-	int count = snprintf(out, capacity, "%s.hl-%s-%u", destination, suffix, pid);
+	int count = snprintf(out, capacity, "%s.minta-%s-%u", destination, suffix, pid);
 	return count >= 0 && (size_t)count < capacity;
 }
 
@@ -1072,9 +1072,11 @@ int update_package_owned(const char* root, int prefix, const update_manifest* ma
 		const char* path = manifest->files[i].path;
 		const char* portable = !prefix && strncmp(path, "bin/", 4) == 0 ? path + 4 : path;
 #ifdef _WIN32
-		if (_strnicmp(portable, ".hl-", 4) == 0 || _strnicmp(portable, ".limen-", 7) == 0)
+		if (_strnicmp(portable, ".minta-", sizeof(".minta-") - 1) == 0 ||
+		    _strnicmp(portable, ".bael-", sizeof(".bael-") - 1) == 0)
 #else
-		if (strncmp(portable, ".hl-", 4) == 0 || strncmp(portable, ".limen-", 7) == 0)
+		if (strncmp(portable, ".minta-", sizeof(".minta-") - 1) == 0 ||
+		    strncmp(portable, ".bael-", sizeof(".bael-") - 1) == 0)
 #endif
 			return 0;
 		if (!update_install_path(root, prefix, path, target, sizeof(target)) || !update_safe_target(root, target))
@@ -1108,9 +1110,9 @@ int update_current_root(char root[UPDATE_PATH_MAX], int* prefix) {
 		uint64_t size;
 		int regular;
 #ifdef __APPLE__
-		const char* library = "libhl.dylib";
+		const char* library = "libminta.dylib";
 #else
-		const char* library = "libhl.so";
+		const char* library = "libminta.so";
 #endif
 		snprintf(candidate, sizeof(candidate), "%s/bin/%s", root, library);
 		if (update_file_info(candidate, &size, &regular)) {
@@ -1187,7 +1189,7 @@ int update_remove_package(const char* root, int prefix, const update_manifest* m
 	free(operations);
 	if (!ok)
 		return update_failure("removal failed; previous files were restored where possible");
-	puts(modified ? "Modified files preserved; Limen manifest retained." : "Limen removed.");
+	puts(modified ? "Modified files preserved; Bael manifest retained." : "Bael removed.");
 	return modified ? 2 : 0;
 failed:
 	free(operations);

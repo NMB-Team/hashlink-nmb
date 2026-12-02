@@ -235,9 +235,9 @@ typedef unsigned long long uint64;
 #define nullptr NULL
 #endif
 
-#if defined(LIBHL_EXPORTS)
+#if defined(LIBMINTA_EXPORTS)
 #define HL_API extern HL_EXPORT
-#elif defined(LIBHL_STATIC)
+#elif defined(LIBMINTA_STATIC)
 #define HL_API extern
 #else
 #define	HL_API HL_IMPORT
@@ -627,7 +627,7 @@ typedef char pchar;
 #include <setjmp.h>
 
 // On macOS, setjmp/longjmp also save and restore the signal mask (two syscalls),
-// which HashLink does not need for traps or for saving GC registers.
+// which MintaVM does not need for traps or for saving GC registers.
 #ifdef HL_MAC
 #	define hl_setjmp	_setjmp
 #	define hl_longjmp	_longjmp
@@ -925,13 +925,13 @@ HL_API void hl_throw_buffer( hl_buffer *b );
 
 #define HL_CALLB					"C"
 
-#if defined(LIBHL_EXPORTS)
+#if defined(LIBMINTA_EXPORTS)
 #	define DEFINE_PRIM(t,name,args)						DEFINE_PRIM_WITH_NAME(t,hl_##name,args,name)
 #else
 #	define DEFINE_PRIM(t,name,args)						DEFINE_PRIM_WITH_NAME(t,name,args,name)
 #endif
 
-#if (defined(HL_NAME) && !defined(LIBHL_STATIC)) || defined(LIBHL_EXPORTS)
+#if (defined(HL_NAME) && !defined(LIBMINTA_STATIC)) || defined(LIBMINTA_EXPORTS)
 #	ifndef HL_PRIM
 #		define	HL_PRIM				HL_EXTERN_C HL_EXPORT
 #	endif

@@ -1,4 +1,4 @@
-#define HL_NAME(n) heaps_##n
+#define HL_NAME(n) nipa_##n
 #include <mikktspace.h>
 #include <hl.h>
 

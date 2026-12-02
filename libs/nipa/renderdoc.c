@@ -1,4 +1,4 @@
-#define HL_NAME(n) heaps_##n
+#define HL_NAME(n) nipa_##n
 #include <hl.h>
 
 #if !defined(HL_NO_RENDERDOC) && !defined(HL_WIN) && !defined(HL_LINUX) && !defined(HL_MAC)

@@ -6,9 +6,9 @@ Compile the same bytecode once and run it with baseline and optimized Release VM
 haxe -cp other/benchs -main JitSmallCalls -hl build/jit-small.hl
 haxe -cp other/benchs -main JitLoops -hl build/jit-loops.hl
 haxe -cp other/benchs -main JitArithmetic -hl build/jit-arithmetic.hl
-hl build/jit-small.hl
-hl build/jit-loops.hl
-hl build/jit-arithmetic.hl
+minta build/jit-small.hl
+minta build/jit-loops.hl
+minta build/jit-arithmetic.hl
 ```
 
 Expected checksums are 40000000, 20000000, and 120000000 respectively.

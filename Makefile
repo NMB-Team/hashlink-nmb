@@ -6,7 +6,7 @@ INSTALL_DIR ?= $(PREFIX)
 INSTALL_BIN_DIR ?= $(PREFIX)/bin
 INSTALL_LIB_DIR ?= $(PREFIX)/lib
 INSTALL_INCLUDE_DIR ?= $(PREFIX)/include
-LIBS = $(addsuffix .hdll,fmt ssl openal ui uv mysql sqlite heaps)
+LIBS = $(addsuffix .hdll,fmt ssl openal ui uv mysql sqlite nipa)
 ARCH ?= $(shell uname -m)
 HL_COMMIT_SHA ?= $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 HL_COMMIT_NAME ?= $(shell (git log -1 --format=format:%s 2>/dev/null || printf unknown) | od -An -v -tx1 | tr -d ' \n' | sed 's/../\\x&/g')
@@ -14,15 +14,15 @@ HL_COMMIT_DATE ?= $(shell git log -1 --format=%cI 2>/dev/null || echo unknown)
 
 CFLAGS = -Wall -O3 -fvisibility=hidden -MMD -MP
 CPPFLAGS = -I src
-LIBHL_LDFLAGS =
-LIBHL_LDLIBS = -lm -lpthread
-USE_LIBHL_LDFLAGS =
-hl_LDLIBS = -ldl -lm
+LIBMINTA_LDFLAGS =
+LIBMINTA_LDLIBS = -lm -lpthread
+USE_LIBMINTA_LDFLAGS =
+minta_LDLIBS = -ldl -lm
 LIBEXT = so
 
 PCRE_CPPFLAGS = -D PCRE2_CODE_UNIT_WIDTH=16
 ifdef WITH_SYSTEM_PCRE2
-LIBHL_LDLIBS += -lpcre2-16
+LIBMINTA_LDLIBS += -lpcre2-16
 else
 PCRE_CPPFLAGS += -I include/pcre -D HAVE_CONFIG_H -D PCRE2_STATIC
 PCRE = include/pcre/pcre2_auto_possess.o include/pcre/pcre2_chartables.o include/pcre/pcre2_compile.o \
@@ -49,7 +49,7 @@ else
 HL_JIT_BACKEND_OBJ = src/jit_x86_64.o
 endif
 
-UPDATER_OBJ = src/update/update.o src/update/update_util.o src/update/limen_update.o src/update/update_core.o src/update/update_http.o src/update/update_sha256.o
+UPDATER_OBJ = src/update/update.o src/update/update_util.o src/update/bael_update.o src/update/update_core.o src/update/update_http.o src/update/update_sha256.o
 MINIZIP_OBJ = include/minizip-ng/mz_crypt.o include/minizip-ng/mz_os.o include/minizip-ng/mz_strm.o \
 	include/minizip-ng/mz_strm_buf.o include/minizip-ng/mz_strm_mem.o include/minizip-ng/mz_strm_split.o \
 	include/minizip-ng/mz_strm_zlib.o include/minizip-ng/mz_zip.o include/minizip-ng/mz_zip_rw.o
@@ -142,9 +142,9 @@ MYSQL = libs/mysql/socket.o libs/mysql/sha1.o libs/mysql/my_proto.o libs/mysql/m
 
 SQLITE = libs/sqlite/sqlite.o
 
-HEAPS = libs/heaps/mikkt.o libs/heaps/meshoptimizer.o libs/heaps/vhacd.o libs/heaps/renderdoc.o
-HEAPS += include/mikktspace/mikktspace.o
-HEAPS += include/meshoptimizer/allocator.o include/meshoptimizer/clusterizer.o \
+NIPA = libs/nipa/mikkt.o libs/nipa/meshoptimizer.o libs/nipa/vhacd.o libs/nipa/renderdoc.o
+NIPA += include/mikktspace/mikktspace.o
+NIPA += include/meshoptimizer/allocator.o include/meshoptimizer/clusterizer.o \
 	include/meshoptimizer/indexanalyzer.o include/meshoptimizer/indexcodec.o \
 	include/meshoptimizer/indexgenerator.o include/meshoptimizer/meshletcodec.o \
 	include/meshoptimizer/meshletutils.o include/meshoptimizer/opacitymap.o \
@@ -154,7 +154,7 @@ HEAPS += include/meshoptimizer/allocator.o include/meshoptimizer/clusterizer.o \
 	include/meshoptimizer/stripifier.o include/meshoptimizer/tangentspace.o \
 	include/meshoptimizer/vcacheoptimizer.o include/meshoptimizer/vertexcodec.o \
 	include/meshoptimizer/vertexfilter.o include/meshoptimizer/vfetchoptimizer.o
-HEAPS_CPPFLAGS = -I include/mikktspace -I include/meshoptimizer -I include/vhacd -I include/renderdoc
+NIPA_CPPFLAGS = -I include/mikktspace -I include/meshoptimizer -I include/vhacd -I include/renderdoc
 
 LIB = ${PCRE} ${RUNTIME} ${STD}
 
@@ -183,9 +183,9 @@ endif
 
 ifneq (, $(findstring MINGW64, $(UNAME)))
 CFLAGS += -municode
-LIBHL_LDLIBS += -lws2_32 -lwsock32
-hl_LDLIBS = -lm
-hl_LDLIBS += -lwinhttp
+LIBMINTA_LDLIBS += -lws2_32 -lwsock32
+minta_LDLIBS = -lm
+minta_LDLIBS += -lwinhttp
 hlc_LDLIBS = -ldbghelp
 ssl_LDLIBS += -lcrypt32 -lbcrypt -lws2_32
 mysql_LDLIBS += -lws2_32 -lwsock32
@@ -221,20 +221,20 @@ HL_DEBUG = include/mdbg/mdbg.o include/mdbg/mach_excServer.o include/mdbg/mach_e
 LIB += ${HL_DEBUG}
 endif
 
-hl_LDLIBS += -lcurl
-LIBHL_LDFLAGS += -install_name @rpath/libhl.dylib
-USE_LIBHL_LDFLAGS = -rpath @executable_path -rpath $(INSTALL_LIB_DIR)
+minta_LDLIBS += -lcurl
+LIBMINTA_LDFLAGS += -install_name @rpath/libminta.dylib
+USE_LIBMINTA_LDFLAGS = -rpath @executable_path -rpath $(INSTALL_LIB_DIR)
 HDLL_LDFLAGS += -install_name @rpath/$@
 else
 
 # Linux
-hl_LDLIBS += -lcurl
+minta_LDLIBS += -lcurl
 ifeq (,$(filter aarch64 arm64,$(ARCH)))
 CFLAGS += -m$(MARCH)
 endif
 CFLAGS += -fPIC -pthread -fno-omit-frame-pointer
 LDFLAGS += -Wl,--no-undefined
-USE_LIBHL_LDFLAGS = -Wl,-rpath,.:'$$ORIGIN':$(INSTALL_LIB_DIR)
+USE_LIBMINTA_LDFLAGS = -Wl,-rpath,.:'$$ORIGIN':$(INSTALL_LIB_DIR)
 
 ifeq ($(MARCH),32)
 CFLAGS += -msse2 -mfpmath=sse
@@ -255,90 +255,121 @@ endif
 
 C23_FLAG := $(shell for flag in -std=c23 -std=c2x; do printf '%s\n' 'int main(void) { void *p = nullptr; return p != nullptr; }' | $(CC) $$flag -Werror -x c -fsyntax-only - >/dev/null 2>&1 && { echo $$flag; break; }; done)
 ifeq ($(C23_FLAG),)
-$(error HashLink and HLC require a C23 compiler with nullptr support ($(CC)))
+$(error MintaVM and HLC require a C23 compiler with nullptr support ($(CC)))
 endif
 override CFLAGS := $(filter-out -std=%,$(CFLAGS)) $(C23_FLAG)
 
 LDFLAGS += $(CFLAGS)
 
-LIBHL = libhl.$(LIBEXT)
-HL = hl$(EXE_SUFFIX)
+LIBMINTA = libminta.$(LIBEXT)
+HL = minta$(EXE_SUFFIX)
+MINTA_COMPAT_COMMAND = hl$(EXE_SUFFIX)
 HLC = hlc$(EXE_SUFFIX)
 
 
-all: $(LIBHL) libs $(HL)
+ifeq ($(OS),Windows_NT)
+MINTA_COMPAT = libhl.dll
+else ifeq ($(UNAME),Darwin)
+MINTA_COMPAT = libhl.dylib libhl.1.dylib libhl.2.dylib
+else
+MINTA_COMPAT = libhl.so libhl.so.1 libhl.so.2
+endif
+
+all: $(LIBMINTA) $(MINTA_COMPAT) libs $(HL) $(MINTA_COMPAT_COMMAND)
+
+ifeq ($(OS),Windows_NT)
+OBJDUMP ?= objdump
+
+libhl.def: $(LIBMINTA)
+	printf 'LIBRARY libhl\nEXPORTS\n' > $@
+	$(OBJDUMP) -p $< | awk '/^[ 	]*\[[ 	]*[0-9]+\][ 	]+[A-Za-z_]/ { printf "    %s=libminta.%s\n", $$NF, $$NF }' >> $@
+
+libhl.dll: libhl.def
+	$(CC) -shared -nostdlib -Wl,--entry,0 -Wl,--out-implib,libhl.dll.a $< -o $@
+else
+$(MINTA_COMPAT): $(LIBMINTA)
+	ln -sf $(LIBMINTA) $@
+endif
+
+
+$(MINTA_COMPAT_COMMAND): $(HL)
+ifeq ($(OS),Windows_NT)
+	cp $< $@
+else
+	ln -sf $(HL) $@
+endif
 
 install:
 	$(UNAME)==Darwin && ${MAKE} uninstall
 	mkdir -p $(INSTALL_BIN_DIR)
-	cp $(HL) $(INSTALL_BIN_DIR)
+	cp -P $(HL) $(MINTA_COMPAT_COMMAND) $(INSTALL_BIN_DIR)
 	mkdir -p $(INSTALL_LIB_DIR)
 	cp $(LIBS) $(INSTALL_LIB_DIR)
-	cp $(LIBHL) $(INSTALL_LIB_DIR)
+	cp -P $(LIBMINTA) $(MINTA_COMPAT) $(wildcard libhl.dll.a) $(INSTALL_LIB_DIR)
 	mkdir -p $(INSTALL_INCLUDE_DIR)
 	cp src/hl.h src/hl_ffi.h src/hlc.h src/hlc_main.c $(INSTALL_INCLUDE_DIR)
 
 uninstall:
-	rm -f $(INSTALL_BIN_DIR)/$(HL) $(INSTALL_LIB_DIR)/$(LIBHL) $(addprefix $(INSTALL_LIB_DIR)/,$(LIBS))
+	rm -f $(INSTALL_BIN_DIR)/$(HL) $(INSTALL_BIN_DIR)/$(MINTA_COMPAT_COMMAND) $(INSTALL_LIB_DIR)/$(LIBMINTA) $(addprefix $(INSTALL_LIB_DIR)/,$(MINTA_COMPAT)) $(addprefix $(INSTALL_LIB_DIR)/,$(LIBS))
 	rm -f $(INSTALL_INCLUDE_DIR)/hl.h $(INSTALL_INCLUDE_DIR)/hl_ffi.h $(INSTALL_INCLUDE_DIR)/hlc.h $(INSTALL_INCLUDE_DIR)/hlc_main.c
 
 libs: $(LIBS)
 
 src/std/regexp.o $(PCRE): CPPFLAGS += $(PCRE_CPPFLAGS)
-$(LIB): CPPFLAGS += -D LIBHL_EXPORTS
-$(LIBHL): $(LIB)
-	$(CC) $(LDFLAGS) $(LIBHL_LDFLAGS) -shared $^ $(LIBHL_LDLIBS) -o $@
+$(LIB): CPPFLAGS += -D LIBMINTA_EXPORTS
+$(LIBMINTA): $(LIB)
+	$(CC) $(LDFLAGS) $(LIBMINTA_LDFLAGS) -shared $^ $(LIBMINTA_LDLIBS) -o $@
 
-$(HL): $(HL_OBJ) $(LIBHL)
-$(HLC): $(BOOT) $(LIBHL)
+$(HL): $(HL_OBJ) $(LIBMINTA)
+$(HLC): $(BOOT) $(LIBMINTA)
 src/main.o src/update/update_main.o: CPPFLAGS += -DHL_COMMIT_SHA='"$(HL_COMMIT_SHA)"'
 src/main.o: CPPFLAGS += -DHL_COMMIT_NAME='"$(HL_COMMIT_NAME)"'
 src/main.o: CPPFLAGS += -DHL_COMMIT_DATE='"$(HL_COMMIT_DATE)"'
 $(HL) $(HLC):
-	$(CC) $(LDFLAGS) $(USE_LIBHL_LDFLAGS) $^ $($@_LDLIBS) -o $@
+	$(CC) $(LDFLAGS) $(USE_LIBMINTA_LDFLAGS) $^ $($@_LDLIBS) -o $@
 
 %.hdll: HDLL_LINK = $(CC) $(LDFLAGS)
 %.hdll:
-	$(HDLL_LINK) $(USE_LIBHL_LDFLAGS) $(HDLL_LDFLAGS) $($*_LDFLAGS) -shared $^ $($*_LDLIBS) -o $@
+	$(HDLL_LINK) $(USE_LIBMINTA_LDFLAGS) $(HDLL_LDFLAGS) $($*_LDFLAGS) -shared $^ $($*_LDLIBS) -o $@
 
 $(FMT): CPPFLAGS += $(FMT_CPPFLAGS)
 fmt_LDLIBS = -lz -lturbojpeg -lvorbisfile -lm
-fmt.hdll: $(FMT) $(LIBHL)
+fmt.hdll: $(FMT) $(LIBMINTA)
 
 $(OPENAL): CPPFLAGS += $(OPENAL_CPPFLAGS)
-openal.hdll: $(OPENAL) $(LIBHL)
+openal.hdll: $(OPENAL) $(LIBMINTA)
 
 $(SSL): CPPFLAGS += $(SSL_CPPFLAGS)
 # force rebuild ssl.o in case we mix SSL_STATIC with normal build
 .PHONY: libs/ssl/ssl.o
 libs/ssl/ssl.o: libs/ssl/ssl.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
-ssl.hdll: $(SSL) $(LIBHL)
+ssl.hdll: $(SSL) $(LIBMINTA)
 
-ui.hdll: $(UI) $(LIBHL)
+ui.hdll: $(UI) $(LIBMINTA)
 
 uv_LDLIBS = -luv
-uv.hdll: $(UV) $(LIBHL)
+uv.hdll: $(UV) $(LIBMINTA)
 
-mysql.hdll: $(MYSQL) $(LIBHL)
+mysql.hdll: $(MYSQL) $(LIBMINTA)
 
 sqlite_LDLIBS = -lsqlite3
-sqlite.hdll: $(SQLITE) $(LIBHL)
+sqlite.hdll: $(SQLITE) $(LIBMINTA)
 
 CXXFLAGS:=$(filter-out -std=%,$(CFLAGS)) -std=c++11
 
-$(HEAPS): CPPFLAGS += $(HEAPS_CPPFLAGS)
-heaps_LDLIBS = -ldl
-heaps.hdll: HDLL_LINK = $(CXX) $(LDFLAGS)
-heaps.hdll: $(HEAPS) $(LIBHL)
+$(NIPA): CPPFLAGS += $(NIPA_CPPFLAGS)
+nipa_LDLIBS = -ldl
+nipa.hdll: HDLL_LINK = $(CXX) $(LDFLAGS)
+nipa.hdll: $(NIPA) $(LIBMINTA)
 
 release: release_prepare release_$(RELEASE_NAME)
 
 release_haxelib:
-	${MAKE} HLIB=hashlink release_haxelib_package
+	${MAKE} HLIB=minta release_haxelib_package
 	${MAKE} HLIB=openal release_haxelib_package
 
-ifeq ($(HLIB),hashlink)
+ifeq ($(HLIB),minta)
 HLDIR=other/haxelib
 HLPACK=templates hlmem memory.hxml Run.hx
 else
@@ -355,7 +386,7 @@ release_haxelib_package:
 	rm -rf $(HLIB)_release
 
 BUILD_DIR ?= .
-PACKAGE_NAME = $(eval PACKAGE_NAME := hashlink-$(shell $(BUILD_DIR)/$(HL) --version)-$(RELEASE_NAME))$(PACKAGE_NAME)
+PACKAGE_NAME = $(eval PACKAGE_NAME := minta-$(shell $(BUILD_DIR)/$(HL) --version)-$(RELEASE_NAME))$(PACKAGE_NAME)
 
 release_prepare:
 	rm -rf $(PACKAGE_NAME)
@@ -364,7 +395,7 @@ release_prepare:
 	cp src/hl.h src/hl_ffi.h src/hlc.h src/hlc_main.c $(PACKAGE_NAME)/include
 
 release_win:
-	cp $(addprefix $(BUILD_DIR)/,$(HL) libhl.dll libhl.lib) $(wildcard $(addprefix $(BUILD_DIR)/,$(LIBS) $(LIBS:.hdll=.lib))) $(PACKAGE_NAME)
+	cp $(addprefix $(BUILD_DIR)/,$(HL) $(MINTA_COMPAT_COMMAND) libminta.dll libminta.lib libhl.dll libhl.lib) $(wildcard $(addprefix $(BUILD_DIR)/,$(LIBS) $(LIBS:.hdll=.lib))) $(PACKAGE_NAME)
 	cp $(VS_RUNTIME_LIBRARY) $(PACKAGE_NAME)
 	cp $(VS_OPENAL_LIBRARY) $(PACKAGE_NAME)/OpenAL32.dll
 	# 7z switches: https://sevenzip.osdn.jp/chm/cmdline/switches/
@@ -372,31 +403,31 @@ release_win:
 	rm -rf $(PACKAGE_NAME)
 
 release_linux release_osx:
-	cp $(HL) $(LIBHL) $(wildcard $(LIBS)) $(PACKAGE_NAME)
+	cp -P $(HL) $(MINTA_COMPAT_COMMAND) $(LIBMINTA) $(MINTA_COMPAT) $(wildcard $(LIBS)) $(PACKAGE_NAME)
 	tar -cvzf $(PACKAGE_NAME).tar.gz $(PACKAGE_NAME)
 	rm -rf $(PACKAGE_NAME)
 
 codesign_osx:
-	sudo security delete-identity -c hl-cert || echo
-	echo "[req]\ndistinguished_name=codesign_dn\n[codesign_dn]\ncommonName=hl-cert\n[v3_req]\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,codeSigning" > openssl.cnf
-	openssl req -x509 -newkey rsa:4096 -keyout key.pem -nodes -days 365 -subj '/CN=hl-cert' -outform der -out cert.cer -extensions v3_req -config openssl.cnf
+	sudo security delete-identity -c minta-cert || echo
+	echo "[req]\ndistinguished_name=codesign_dn\n[codesign_dn]\ncommonName=minta-cert\n[v3_req]\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,codeSigning" > openssl.cnf
+	openssl req -x509 -newkey rsa:4096 -keyout key.pem -nodes -days 365 -subj '/CN=minta-cert' -outform der -out cert.cer -extensions v3_req -config openssl.cnf
 	sudo security add-trusted-cert -d -k /Library/Keychains/System.keychain cert.cer
 	sudo security import key.pem -k /Library/Keychains/System.keychain -A
-	codesign --entitlements other/osx/entitlements.xml -fs hl-cert $(HL)
+	codesign --entitlements other/osx/entitlements.xml -fs minta-cert $(HL)
 	rm key.pem cert.cer openssl.cnf
 
 # restrict built in rules to only handle cpp, c and o files
 .SUFFIXES:
 .SUFFIXES: .cpp .c .o
 
-ALL_OBJS = ${STD} ${BOOT} ${RUNTIME} ${PCRE} ${HL_OBJ} ${FMT} ${SDL} ${SSL} ${OPENAL} ${UI} ${UV} ${MYSQL} ${SQLITE} ${HEAPS} ${HL_DEBUG}
+ALL_OBJS = ${STD} ${BOOT} ${RUNTIME} ${PCRE} ${HL_OBJ} ${FMT} ${SDL} ${SSL} ${OPENAL} ${UI} ${UV} ${MYSQL} ${SQLITE} ${NIPA} ${HL_DEBUG}
 DEPS = $(ALL_OBJS:.o=.d)
 
 clean_o:
-	rm -f ${STD} ${BOOT} ${RUNTIME} ${PCRE} ${HL_OBJ} ${FMT} ${SSL} ${OPENAL} ${UI} ${UV} ${MYSQL} ${SQLITE} ${HEAPS} ${HL_DEBUG} ${ALL_OBJS} ${DEPS}
+	rm -f ${STD} ${BOOT} ${RUNTIME} ${PCRE} ${HL_OBJ} ${FMT} ${SSL} ${OPENAL} ${UI} ${UV} ${MYSQL} ${SQLITE} ${NIPA} ${HL_DEBUG} ${ALL_OBJS} ${DEPS}
 
 clean: clean_o
-	rm -f $(HL) $(HLC) $(LIBHL) $(LIBS)
+	rm -f $(HL) $(MINTA_COMPAT_COMMAND) $(HLC) $(LIBMINTA) $(MINTA_COMPAT) libhl.def libhl.dll.a $(LIBS)
 
 .PHONY: libs release
 

@@ -25,7 +25,7 @@
 #include "trace.h"
 #include "banner.h"
 #include "update/update.h"
-#include "update/limen_update.h"
+#include "update/bael_update.h"
 
 #ifndef HL_WIN
 #include <unistd.h>
@@ -229,7 +229,12 @@ static void print_commit() {
 	printf("Commit: %s\nName:   %s\nDate:   %s\n",HL_COMMIT_SHA,HL_COMMIT_NAME,HL_COMMIT_DATE);
 }
 
-static void print_banner() {
+static void print_banner(bool plain) {
+	if( plain ) {
+		fputs(banner_plain, stdout);
+		return;
+	}
+
 #ifdef HL_WIN_DESKTOP
 	HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
 	DWORD mode;
@@ -266,40 +271,41 @@ static void print_banner() {
 }
 
 static void print_help() {
-	print_banner();
+	print_banner(false);
 	printf(
-		"HashLink virtual machine\n"
+		"MintaVM virtual machine\n"
 		"\n"
 		"Usage:\n"
-		"  hl [options] <file.hl> [arguments...]\n"
-		"  hl update [--force | --check]        Verify, repair, or update this installation\n"
-		"  hl [boot arguments]                 Run hlboot.dat from the current directory\n"
+		"  minta [options] <file.hl> [arguments...]\n"
+		"  minta update [--force | --check]        Verify, repair, or update this installation\n"
+		"  minta [boot arguments]                 Run hlboot.dat from the current directory\n"
 		"\n"
-		"LIMEN package:\n"
-		"  hl limen install                  Install LIMEN\n"
-		"  hl limen update                   Update LIMEN\n"
-		"  hl limen reinstall                Reinstall LIMEN\n"
-		"  hl limen status                   Show LIMEN installation status\n"
-		"  hl limen remove                   Remove LIMEN\n"
+		"BAEL package:\n"
+		"  minta bael install                  Install BAEL\n"
+		"  minta bael update                   Update BAEL\n"
+		"  minta bael reinstall                Reinstall BAEL\n"
+		"  minta bael status                   Show BAEL installation status\n"
+		"  minta bael remove                   Remove BAEL\n"
 		"\n"
 		"Options:\n"
 		"  -h,  --help          Show this help and exit\n"
-		"  -v,  --version       Show the HashLink version and commit SHA\n"
+		"  -v,  --version       Show the MintaVM version and commit SHA\n"
 		"  -c,  --commit        Show the commit SHA, name, and date\n"
+		"       --ulogo         Show the plain fallback logo and version\n"
 		"  -d,  --debug <port>  Listen for a debugger on 127.0.0.1:<port>\n"
 		"  -dw, --debug-wait    Wait for the debugger before running (requires --debug)\n"
 		"       --lazy-jit      Compile functions on first call (Windows x64)\n"
 		"       --eager-jit     Compile all functions at startup (default)\n"
 		"  -hr, --hot-reload    Enable bytecode hot reloading\n"
 		"  -p,  --profile <hz>  Start the sampling profiler at <hz> samples per second\n"
-		"       --trace         Write a Perfetto-compatible .nmbtrace file\n"
+		"       --trace         Write a Perfetto-compatible .mintatrace file\n"
 		"       --trace-file <path>  Write trace to the given path\n"
 #		ifdef HL_DEBUG
 		"  -do, --debug-opt     Enable optimized JIT code while debugging\n"
 		"  -sD, --dump          Dump generated JIT code without running the program\n"
 #		endif
 		"\n"
-		"Arguments after <file.hl> are passed to the HashLink program. Arguments beginning\n"
+		"Arguments after <file.hl> are passed to the MintaVM program. Arguments beginning\n"
 		"with '-' or '+' are passed to hlboot.dat when no bytecode file is specified.\n"
 		"\n"
 		"Version: %d.%d.%d+%s\n",
@@ -307,11 +313,11 @@ static void print_help() {
 	);
 }
 
-static void print_info() {
-	print_banner();
-	printf("HL/JIT %d.%d.%d (C) 2015-2026 Haxe Foundation.\n Use -h or --help to get help info.",HL_VERSION>>16,(HL_VERSION>>8)&0xFF,HL_VERSION&0xFF);
+static void print_info(bool plain) {
+	print_banner(plain);
+	printf("MintaVM %d.%d.%d (C) 2024-2026 NotMyBugs Team.\nUse -h or --help for help.\n",HL_VERSION>>16,(HL_VERSION>>8)&0xFF,HL_VERSION&0xFF);
 #	ifdef HL_DEBUG
-	printf("\n  Debug : hl --dump <file> to dump the jit code without running it\n");
+	printf("\n  Debug : minta --dump <file> to dump the jit code without running it\n");
 #	endif
 }
 
@@ -331,11 +337,11 @@ int main(int argc, pchar *argv[]) {
 
 	if( argc > 1 && (
 #ifdef HL_WIN
-		wcscmp(argv[1],L"limen")==0
+		wcscmp(argv[1],L"bael")==0
 #else
-		strcmp(argv[1],"limen")==0
+		strcmp(argv[1],"bael")==0
 #endif
-	) ) return hl_limen_command(argc,(const pchar *const *)argv);
+	) ) return hl_bael_command(argc,(const pchar *const *)argv);
 
 	static vclosure cl;
 	pchar *file = nullptr;
@@ -361,6 +367,10 @@ int main(int argc, pchar *argv[]) {
 		argc--;
 		if( pcompare(arg,PSTR("--help")) == 0 || pcompare(arg,PSTR("-h")) == 0 ) {
 			print_help();
+			return 0;
+		}
+		if( pcompare(arg,PSTR("--ulogo")) == 0 ) {
+			print_info(true);
 			return 0;
 		}
 		if( pcompare(arg,PSTR("--debug")) == 0 || pcompare(arg,PSTR("-d")) == 0 ) {
@@ -434,7 +444,7 @@ int main(int argc, pchar *argv[]) {
 		file = PSTR("hlboot.dat");
 		fchk = pfopen(file,"rb");
 		if( fchk == nullptr ) {
-			print_info();
+			print_info(false);
 			return 1;
 		}
 		fclose(fchk);
@@ -453,10 +463,10 @@ int main(int argc, pchar *argv[]) {
 		if( trace_file == nullptr ) {
 			size_t len = pstrlen(file);
 			if( len >= 3 && pcompare(file + len - 3,PSTR(".hl")) == 0 ) len -= 3;
-			trace_file = malloc((len + 10) * sizeof(pchar));
+			trace_file = malloc((len + pstrlen(PSTR(".mintatrace")) + 1) * sizeof(pchar));
 			if( trace_file ) {
 				memcpy(trace_file,file,len * sizeof(pchar));
-				pcopy(trace_file + len,PSTR(".nmbtrace"));
+				pcopy(trace_file + len,PSTR(".mintatrace"));
 				trace_file_allocated = true;
 			}
 		}

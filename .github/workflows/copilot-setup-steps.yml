@@ -69,9 +69,10 @@ jobs:
       - name: Configure haxelib
         run: |
           haxelib setup ~/haxelib
-          haxelib install hashlink
+          haxelib dev minta other/haxelib
+          haxelib dev hashlink other/haxelib
 
-      - name: Build and install HashLink
+      - name: Build and install MintaVM
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel

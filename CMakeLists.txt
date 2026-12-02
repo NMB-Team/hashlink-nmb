@@ -13,7 +13,7 @@ endif()
 if(WIN32)
     set(CMAKE_SYSTEM_VERSION 10.0)
 endif()
-project(hashlink)
+project(minta)
 
 execute_process(
     COMMAND git rev-parse HEAD
@@ -76,7 +76,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|aarch64|arm64|ARM64)$" OR CMAK
     set(WITH_VM_DEFAULT ON)
 endif()
 
-option(WITH_VM "Whether to build the Hashlink virtual machine" ${WITH_VM_DEFAULT})
+option(WITH_VM "Whether to build the MintaVM virtual machine" ${WITH_VM_DEFAULT})
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
 if(BUILD_SHARED_LIBS)
     # ensure third-party static libs are built with PIC
@@ -88,11 +88,11 @@ else()
     set(_DOWNLOAD_DEPENDENCIES OFF)
 endif()
 option(DOWNLOAD_DEPENDENCIES "Download & build third-party dependencies" ${_DOWNLOAD_DEPENDENCIES})
-option(WITH_SYSTEM_PCRE2 "Link libhl against system installation of pcre2" OFF)
+option(WITH_SYSTEM_PCRE2 "Link libminta against system installation of pcre2" OFF)
 
 if(MSVC)
     if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-        set (CMAKE_INSTALL_PREFIX "C:/HaxeToolkit/hashlink" CACHE PATH "default install path" FORCE)
+        set (CMAKE_INSTALL_PREFIX "C:/HaxeToolkit/minta" CACHE PATH "default install path" FORCE)
     endif()
 endif()
 option(FLAT_INSTALL_TREE "Flat install tree" ${MSVC})
@@ -130,7 +130,7 @@ int main(void) { void *p = nullptr; return p != nullptr; }
 #endif
 " HL_HAS_C23)
 if(NOT HL_HAS_C23)
-    message(FATAL_ERROR "HashLink and HLC require C23 support (-std=c23, -std=c2x, or /std:clatest).")
+    message(FATAL_ERROR "MintaVM and HLC require C23 support (-std=c23, -std=c2x, or /std:clatest).")
 endif()
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -227,18 +227,18 @@ if(IOS_PLATFORM)
     )
 endif()
 
-add_library(libhl
+add_library(libminta
     src/gc.c
     src/trace.c
     ${std_srcs}
 )
 
-target_include_directories(libhl
+target_include_directories(libminta
     PUBLIC src
 )
 
 # C23 / C++23 are required for features such as unicode strings
-target_compile_features(libhl PUBLIC cxx_std_23 c_std_23)
+target_compile_features(libminta PUBLIC cxx_std_23 c_std_23)
 
 set(public_headers
     src/hl.h
@@ -246,53 +246,55 @@ set(public_headers
     src/hlc.h
 )
 
-set_target_properties(libhl
+set_target_properties(libminta
     PROPERTIES
     PUBLIC_HEADER "${public_headers}"
 )
 
 if(MSVC)
-    set_target_properties(libhl
+    set_target_properties(libminta
         PROPERTIES
-        OUTPUT_NAME libhl
+        OUTPUT_NAME libminta
     )
 else()
-    set_target_properties(libhl
+    set_target_properties(libminta
         PROPERTIES
-        OUTPUT_NAME hl
+        OUTPUT_NAME minta
     )
 endif()
 
-set_target_properties(libhl
+set_target_properties(libminta
     PROPERTIES
     VERSION ${HL_VERSION}
     SOVERSION ${HL_VERSION_MAJOR}
-    COMPILE_DEFINITIONS "_USRDLL;LIBHL_EXPORTS;PCRE2_CODE_UNIT_WIDTH=16"
+    COMPILE_DEFINITIONS "_USRDLL;LIBMINTA_EXPORTS;PCRE2_CODE_UNIT_WIDTH=16"
 )
 
 if(WITH_SYSTEM_PCRE2)
-    target_link_libraries(libhl pcre2-16)
+    target_link_libraries(libminta pcre2-16)
 else()
-    target_sources(libhl PRIVATE ${pcre_srcs})
-    target_include_directories(libhl PRIVATE include/pcre)
-    target_compile_definitions(libhl PRIVATE HAVE_CONFIG_H PCRE2_STATIC)
+    target_sources(libminta PRIVATE ${pcre_srcs})
+    target_include_directories(libminta PRIVATE include/pcre)
+    target_compile_definitions(libminta PRIVATE HAVE_CONFIG_H PCRE2_STATIC)
 endif()
 
 if(APPLE)
-    target_include_directories(libhl PRIVATE include)
+    target_include_directories(libminta PRIVATE include)
 endif()
 
 if(WIN32)
-    target_link_libraries(libhl ws2_32 user32 winmm)
+    target_link_libraries(libminta ws2_32 user32 winmm)
 else()
-    target_link_libraries(libhl m ${CMAKE_DL_LIBS})
+    target_link_libraries(libminta m ${CMAKE_DL_LIBS})
 
     if(ANDROID)
-        target_link_libraries(libhl log)
+        target_link_libraries(libminta log)
     else()
-        target_link_libraries(libhl pthread)
+        target_link_libraries(libminta pthread)
     endif()
 endif()
+
+include(other/cmake/libhl_compat.cmake)
 
 function(add_updater_zlibng)
     set(_zlibng_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/include/zlib-ng")
@@ -353,7 +355,7 @@ set(UPDATER_SOURCES
     src/update/update_http.c
     src/update/update_sha256.c
     src/update/update_util.c
-    src/update/limen_update.c
+    src/update/bael_update.c
 )
 
 set(UPDATE_ARCHIVE_SOURCES
@@ -382,7 +384,7 @@ if (WITH_VM)
     else()
         set(HL_JIT_BACKEND src/jit_x86_64.c)
     endif()
-    add_executable(hl
+    add_executable(minta
         src/code.c
         src/jit.c
         src/jit_emit.c
@@ -396,48 +398,51 @@ if (WITH_VM)
         src/debugger.c
         src/profile.c
     )
-    # flat package: hl may be copied to <prefix>/bin with libs in <prefix>/lib
+    # flat package: minta may be copied to <prefix>/bin with libs in <prefix>/lib
     if(FLAT_INSTALL_TREE)
         set(HL_RPATH_LIBDIR lib)
     else()
         set(HL_RPATH_LIBDIR ${CMAKE_INSTALL_LIBDIR})
     endif()
     if(APPLE)
-        set_target_properties(hl PROPERTIES
+        set_target_properties(minta PROPERTIES
             INSTALL_RPATH "@executable_path;@executable_path/../${HL_RPATH_LIBDIR}"
         )
     elseif (UNIX)
-        set_target_properties(hl PROPERTIES
+        set_target_properties(minta PROPERTIES
             INSTALL_RPATH "$ORIGIN;$ORIGIN/../${HL_RPATH_LIBDIR}"
         )
     endif()
 
-    target_link_libraries(hl libhl update_archive)
-    target_compile_definitions(hl PRIVATE
+    target_link_libraries(minta libminta update_archive)
+    if(TARGET minta_libhl_compat)
+        add_dependencies(minta minta_libhl_compat)
+    endif()
+    target_compile_definitions(minta PRIVATE
         HL_COMMIT_SHA="${HL_COMMIT_SHA}"
         HL_COMMIT_NAME="${HL_COMMIT_NAME_ESCAPED}"
         HL_COMMIT_DATE="${HL_COMMIT_DATE}"
     )
 
     if (WIN32)
-        target_link_libraries(hl user32 winhttp)
+        target_link_libraries(minta user32 winhttp)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
         find_package(CURL REQUIRED)
-        target_link_libraries(hl CURL::libcurl)
+        target_link_libraries(minta CURL::libcurl)
     endif()
 endif()
 
 if(BUILD_TESTING)
 
     add_executable(gc_bench other/benchs/gc.c)
-    target_link_libraries(gc_bench libhl)
+    target_link_libraries(gc_bench libminta)
 
     add_executable(dynobj_bench other/benchs/dynobj.c)
-    target_link_libraries(dynobj_bench libhl)
+    target_link_libraries(dynobj_bench libminta)
     add_test(NAME dynobj COMMAND dynobj_bench --test)
 
     add_executable(maps_bench other/benchs/maps.c)
-    target_link_libraries(maps_bench libhl)
+    target_link_libraries(maps_bench libminta)
     add_test(NAME maps COMMAND maps_bench --test)
 
     if(MINGW)
@@ -456,7 +461,7 @@ if(BUILD_TESTING)
             ${HL_JIT_BACKEND}
             src/jit_dump.c
         )
-        target_link_libraries(jit_args_test libhl)
+        target_link_libraries(jit_args_test libminta)
         add_test(NAME jit_arguments COMMAND jit_args_test)
 
         add_executable(jit_alloc_test
@@ -468,7 +473,7 @@ if(BUILD_TESTING)
             ${HL_JIT_BACKEND}
             src/jit_dump.c
         )
-        target_link_libraries(jit_alloc_test libhl)
+        target_link_libraries(jit_alloc_test libminta)
         add_test(NAME jit_allocations COMMAND jit_alloc_test)
 
         add_executable(jit_dynfield_test
@@ -480,7 +485,7 @@ if(BUILD_TESTING)
             ${HL_JIT_BACKEND}
             src/jit_dump.c
         )
-        target_link_libraries(jit_dynfield_test libhl)
+        target_link_libraries(jit_dynfield_test libminta)
         add_test(NAME jit_dynamic_fields COMMAND jit_dynfield_test)
     endif()
 
@@ -511,22 +516,22 @@ if(BUILD_TESTING)
         target_link_libraries(update_http_test CURL::libcurl)
     endif()
     add_test(NAME updater_download_progress COMMAND update_http_test)
-    add_executable(limen_test_runner
-        other/tests/limen_runner.c
+    add_executable(bael_test_runner
+        other/tests/bael_runner.c
         src/update/update.c
-        src/update/limen_update.c
+        src/update/bael_update.c
         src/update/update_util.c
         src/update/update_core.c
         src/update/update_sha256.c
     )
-    target_include_directories(limen_test_runner PRIVATE src/update)
-    target_link_libraries(limen_test_runner update_archive)
+    target_include_directories(bael_test_runner PRIVATE src/update)
+    target_link_libraries(bael_test_runner update_archive)
     if(MINGW)
-        target_link_options(limen_test_runner PRIVATE -municode)
+        target_link_options(bael_test_runner PRIVATE -municode)
     endif()
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
-        add_test(NAME limen_lifecycle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/other/tests/limen_test.py $<TARGET_FILE:limen_test_runner> $<BOOL:${MINGW}>)
+        add_test(NAME bael_lifecycle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/other/tests/bael_test.py $<TARGET_FILE:bael_test_runner> $<BOOL:${MINGW}>)
         add_test(NAME updater_package COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/other/tests/update_package_test.py)
     endif()
 
@@ -537,7 +542,7 @@ if(BUILD_TESTING)
 
     if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND WITH_VM AND Python3_Interpreter_FOUND AND HAXE_COMPILER)
         add_test(NAME jit_lazy COMMAND ${Python3_EXECUTABLE}
-            ${CMAKE_SOURCE_DIR}/other/tests/lazy_jit_test.py $<TARGET_FILE:hl>
+            ${CMAKE_SOURCE_DIR}/other/tests/lazy_jit_test.py $<TARGET_FILE:minta>
             --haxe ${HAXE_COMPILER} --runs 3)
         set_tests_properties(jit_lazy PROPERTIES TIMEOUT 180)
     endif()
@@ -550,8 +555,8 @@ if(BUILD_TESTING)
             DEPENDS other/tests/JitThrow.hx
             VERBATIM)
         add_custom_target(jit_throw_bytecode ALL DEPENDS ${JIT_THROW_HL})
-        add_test(NAME jit_throw_eager COMMAND hl --eager-jit ${JIT_THROW_HL})
-        add_test(NAME jit_throw_lazy COMMAND hl --lazy-jit ${JIT_THROW_HL})
+        add_test(NAME jit_throw_eager COMMAND minta --eager-jit ${JIT_THROW_HL})
+        add_test(NAME jit_throw_lazy COMMAND minta --lazy-jit ${JIT_THROW_HL})
     endif()
 
     if(CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -620,7 +625,7 @@ if(BUILD_TESTING)
         PRIVATE ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/hello
     )
     target_link_libraries(hello
-        libhl
+        libminta
         ${HLC_LIBRARIES}
     )
 
@@ -643,7 +648,7 @@ if(BUILD_TESTING)
         PRIVATE ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/threads
     )
     target_link_libraries(threads
-        libhl
+        libminta
         ${HLC_LIBRARIES}
     )
 
@@ -666,7 +671,7 @@ if(BUILD_TESTING)
         PRIVATE ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/uvsample
     )
     target_link_libraries(uvsample
-        libhl
+        libminta
         uv.hdll
         ${HLC_LIBRARIES}
     )
@@ -682,7 +687,7 @@ if(BUILD_TESTING)
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/
     )
     target_link_libraries(header_macro_clashes
-        libhl
+        libminta
         ${HLC_LIBRARIES}
     )
 
@@ -690,7 +695,7 @@ if(BUILD_TESTING)
     # Tests
     if (WITH_VM)
         add_test(NAME version
-            COMMAND hl --version
+            COMMAND minta --version
         )
         set_tests_properties(version
             PROPERTIES
@@ -698,13 +703,13 @@ if(BUILD_TESTING)
         )
 
         add_test(NAME hello.hl
-            COMMAND hl ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/hello.hl
+            COMMAND minta ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/hello.hl
         )
         add_test(NAME threads.hl
-            COMMAND hl ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/threads.hl
+            COMMAND minta ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/threads.hl
         )
         add_test(NAME uvsample.hl
-            COMMAND hl ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/uvsample.hl 6001
+            COMMAND minta ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/test/uvsample.hl 6001
         )
     endif()
 
@@ -742,9 +747,25 @@ set(HDLL_DESTINATION
     ${CMAKE_INSTALL_LIBDIR}
 )
 
-set(INSTALL_TARGETS libhl)
-if (TARGET hl)
-    list(APPEND INSTALL_TARGETS hl)
+set(INSTALL_TARGETS libminta)
+if (TARGET minta)
+    list(APPEND INSTALL_TARGETS minta)
+
+    if(WIN32)
+        add_custom_command(TARGET minta POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:minta>" "$<TARGET_FILE_DIR:minta>/hl.exe"
+            VERBATIM
+        )
+        install(PROGRAMS "$<TARGET_FILE:minta>" DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME hl.exe)
+    else()
+        add_custom_command(TARGET minta POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E create_symlink
+                "$<TARGET_FILE_NAME:minta>" "$<TARGET_FILE_DIR:minta>/hl"
+            VERBATIM
+        )
+        install(FILES "$<TARGET_FILE_DIR:minta>/hl" DESTINATION ${CMAKE_INSTALL_BINDIR})
+    endif()
 endif()
 
 install(

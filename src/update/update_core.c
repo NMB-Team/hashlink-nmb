@@ -65,9 +65,9 @@ int update_archive_path(const char* original, const char* platform, char* relati
 		path += 4;
 	else if (strncmp(path, "lib64/", 6) == 0)
 		path += 6;
-	else if (strncmp(path, "bin/", 4) == 0 && (strcmp(platform, "win64") == 0 || strcmp(path, "bin/hl") == 0))
+	else if (strncmp(path, "bin/", 4) == 0 && (strcmp(platform, "win64") == 0 || strcmp(path, "bin/minta") == 0))
 		path += 4;
-	if (!update_valid_path(path) || strncmp(path, ".hl-", 4) == 0 || strlen(path) >= capacity)
+	if (!update_valid_path(path) || strncmp(path, ".minta-", 7) == 0 || strlen(path) >= capacity)
 		return 0;
 	strcpy(relative, path);
 	return 1;
@@ -309,7 +309,7 @@ static int parse_line(char* line, update_file* file) {
 		*tab = 0;
 		fields[i] = tab + 1;
 	}
-	if (strchr(fields[3], '\t') || strlen(fields[0]) != 64 || !update_valid_path(fields[3]) || strncmp(fields[3], ".hl-", 4) == 0)
+	if (strchr(fields[3], '\t') || strlen(fields[0]) != 64 || !update_valid_path(fields[3]) || strncmp(fields[3], ".minta-", 7) == 0)
 		return 0;
 	for (int i = 0; i < 64; i++)
 		if (!isxdigit((unsigned char)fields[0][i]) || isupper((unsigned char)fields[0][i]))
@@ -436,19 +436,19 @@ update_status update_classify(const update_file* latest, const update_file* prev
 int update_select_platform(char name[24], const char** executable) {
 #if defined(_WIN32) && defined(_M_X64)
 	strcpy(name, "win64");
-	*executable = "hl.exe";
+	*executable = "minta.exe";
 	return 1;
 #elif defined(_WIN32) && defined(__x86_64__)
 	strcpy(name, "win64");
-	*executable = "hl.exe";
+	*executable = "minta.exe";
 	return 1;
 #elif defined(__linux__) && !defined(__ANDROID__) && defined(__x86_64__)
 	strcpy(name, "linux-amd64");
-	*executable = "hl";
+	*executable = "minta";
 	return 1;
 #elif defined(__linux__) && !defined(__ANDROID__) && defined(__aarch64__)
 	strcpy(name, "linux-arm64");
-	*executable = "hl";
+	*executable = "minta";
 	return 1;
 #else
 	(void)name;
@@ -488,7 +488,7 @@ int update_install_path(const char* root, int prefix, const char* relative, char
 	if (!prefix && strncmp(relative, "bin/", 4) == 0)
 		relative += 4;
 	if (prefix) {
-		if (strcmp(relative, "hl") == 0)
+		if (strcmp(relative, "minta") == 0)
 			directory = "bin/";
 		else if (strncmp(relative, "bin/", 4) != 0 && strncmp(relative, "include/", 8) != 0 && strncmp(relative, "share/", 6) != 0)
 			directory = prefix == 2 ? "lib64/" : "lib/";

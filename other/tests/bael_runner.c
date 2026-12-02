@@ -1,4 +1,4 @@
-#include "limen_update.h"
+#include "bael_update.h"
 #include "update.h"
 #include "update_util.h"
 #include "update_http.h"
@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
 	if (argc == 2 && strcmp(argv[1], "--platform") == 0) {
 #endif
 		char platform[24];
-		if (!limen_select_platform(platform))
+		if (!bael_select_platform(platform))
 			return 1;
 		puts(platform);
 		return 0;
@@ -60,10 +60,10 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
 	if (argc > 1 && wcscmp(argv[1], L"update") == 0)
 		return hl_update_command(argc, (const wchar_t* const*)argv, "0123456789abcdef0123456789abcdef01234567");
-	return hl_limen_command(argc, (const wchar_t* const*)argv);
+	return hl_bael_command(argc, (const wchar_t* const*)argv);
 #else
 	if (argc > 1 && strcmp(argv[1], "update") == 0)
 		return hl_update_command(argc, (const char* const*)argv, "0123456789abcdef0123456789abcdef01234567");
-	return hl_limen_command(argc, (const char* const*)argv);
+	return hl_bael_command(argc, (const char* const*)argv);
 #endif
 }

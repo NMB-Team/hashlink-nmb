@@ -103,7 +103,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -123,7 +123,7 @@
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -139,7 +139,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -159,7 +159,7 @@
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <!--
@@ -185,10 +185,10 @@
     </CL>
     <Error Condition="'$(HLC_C23_EXIT_CODE)' != '0'" Text="HLC requires a compiler with C23 /std:clatest support." />
   </Target>
-  <Target Name="CopyLimenModules" AfterTargets="Build" Condition="'$(HASHLINK_BIN)' != ''">
+  <Target Name="CopyBaelModules" AfterTargets="Build" Condition="'$(HASHLINK_BIN)' != ''">
     <ItemGroup>
-      <LimenModule Include="$(HASHLINK_BIN)\*.limen;$(HASHLINK_BIN)\lib\*.limen;$(HASHLINK_BIN)\bin\*.limen" />
+      <BaelModule Include="$(HASHLINK_BIN)\*.bael;$(HASHLINK_BIN)\lib\*.bael;$(HASHLINK_BIN)\bin\*.bael" />
     </ItemGroup>
-    <Copy SourceFiles="@(LimenModule)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'@(LimenModule)' != ''" />
+    <Copy SourceFiles="@(BaelModule)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'@(BaelModule)' != ''" />
   </Target>
 </Project>

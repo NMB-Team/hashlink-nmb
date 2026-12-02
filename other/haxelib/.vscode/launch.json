@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "HashLink (launch)",
+            "name": "MintaVM (launch)",
             "request": "launch",
             "type": "hl",
             "cwd": "${workspaceFolder}",
@@ -15,7 +15,7 @@
             }
         },
         {
-            "name": "HashLink (attach)",
+            "name": "MintaVM (attach)",
             "request": "attach",
             "port": 6112,
             "type": "hl",

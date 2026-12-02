@@ -22,59 +22,69 @@ if(NOT HLC_HAS_C23)
 endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(HASHLINK "" CACHE PATH "HashLink installation root")
+set(MINTA "" CACHE PATH "MintaVM installation root")
 set(HLC_NATIVE_PATH "" CACHE STRING "Additional native-module directories (CMake list)")
 set(HLC_ARCH "native" CACHE STRING "Target architecture: native, x86_64, arm64")
-option(HLC_COPY_RUNTIME_MODULES "Copy HashLink/LIMEN runtime modules next to the executable" ON)
+option(HLC_COPY_RUNTIME_MODULES "Copy MintaVM/BAEL runtime modules next to the executable" ON)
 
-if(NOT HASHLINK AND DEFINED ENV{HASHLINK} AND NOT "$ENV{HASHLINK}" STREQUAL "")
-	file(TO_CMAKE_PATH "$ENV{HASHLINK}" HASHLINK)
+if(NOT MINTA AND DEFINED ENV{MINTA} AND NOT "$ENV{MINTA}" STREQUAL "")
+	file(TO_CMAKE_PATH "$ENV{MINTA}" MINTA)
 endif()
 
+if(NOT MINTA AND HASHLINK)
+	set(MINTA "${HASHLINK}")
+endif()
+
+if(NOT MINTA AND DEFINED ENV{HASHLINK})
+	file(TO_CMAKE_PATH "$ENV{HASHLINK}" MINTA)
+endif()
+
+
+
 set(_hl_include_hints)
-if(HASHLINK)
+if(MINTA)
 	list(APPEND _hl_include_hints
-		"${HASHLINK}/include"
-		"${HASHLINK}/src"
-		"${HASHLINK}"
+		"${MINTA}/include"
+		"${MINTA}/src"
+		"${MINTA}"
 	)
 endif()
 
-find_path(HLC_HASHLINK_INCLUDE_DIR
+find_path(HLC_MINTA_INCLUDE_DIR
 	NAMES hlc.h
 	HINTS ${_hl_include_hints}
 	PATH_SUFFIXES include src
 )
 
-if(NOT HLC_HASHLINK_INCLUDE_DIR)
+if(NOT HLC_MINTA_INCLUDE_DIR)
 	message(FATAL_ERROR
-		"Could not find hlc.h. Set HASHLINK or pass -DHASHLINK=/path/to/hashlink."
+		"Could not find hlc.h. Set MINTA or pass -DMINTA=/path/to/minta."
 	)
 endif()
 
-if(NOT HASHLINK)
-	get_filename_component(_hl_include_leaf "${HLC_HASHLINK_INCLUDE_DIR}" NAME)
+if(NOT MINTA)
+	get_filename_component(_hl_include_leaf "${HLC_MINTA_INCLUDE_DIR}" NAME)
 	if(_hl_include_leaf STREQUAL "include" OR _hl_include_leaf STREQUAL "src")
-		get_filename_component(HASHLINK "${HLC_HASHLINK_INCLUDE_DIR}" DIRECTORY)
+		get_filename_component(MINTA "${HLC_MINTA_INCLUDE_DIR}" DIRECTORY)
 	else()
-		set(HASHLINK "${HLC_HASHLINK_INCLUDE_DIR}")
+		set(MINTA "${HLC_MINTA_INCLUDE_DIR}")
 	endif()
-	set(HASHLINK "${HASHLINK}" CACHE PATH "HashLink installation root" FORCE)
+	set(MINTA "${MINTA}" CACHE PATH "MintaVM installation root" FORCE)
 endif()
 
 set(HLC_NATIVE_SEARCH_DIRS
 	${HLC_NATIVE_PATH}
-	"${HASHLINK}"
-	"${HASHLINK}/lib"
-	"${HASHLINK}/bin"
+	"${MINTA}"
+	"${MINTA}/lib"
+	"${MINTA}/bin"
 )
 
 if(WIN32)
 	list(APPEND HLC_NATIVE_SEARCH_DIRS
-		"${HASHLINK}/x64/Debug"
-		"${HASHLINK}/x64/Release"
-		"${HASHLINK}/ARM64/Debug"
-		"${HASHLINK}/ARM64/Release"
+		"${MINTA}/x64/Debug"
+		"${MINTA}/x64/Release"
+		"${MINTA}/ARM64/Debug"
+		"${MINTA}/ARM64/Release"
 	)
 endif()
 
@@ -83,7 +93,7 @@ list(REMOVE_DUPLICATES HLC_NATIVE_SEARCH_DIRS)
 function(hlc_find_native_file out_var module_name)
 	string(REGEX REPLACE "^\\?" "" _module "${module_name}")
 	set(_names "${_module}")
-	if(NOT _module MATCHES "\\.(hdll|limen)$")
+	if(NOT _module MATCHES "\\.(hdll|bael)$")
 		list(APPEND _names "${_module}.hdll")
 	endif()
 
@@ -111,8 +121,8 @@ function(hlc_find_windows_import_library out_var module_name)
 		string(REGEX REPLACE "\\.hdll$" "" _base "${_base}")
 	endif()
 
-	if(_module MATCHES "\\.limen$")
-		list(APPEND _names "${_module}.lib" "limen.lib")
+	if(_module MATCHES "\\.bael$")
+		list(APPEND _names "${_module}.lib" "bael.lib")
 	else()
 		list(APPEND _names "${_module}.lib" "${_base}.lib")
 	endif()
@@ -202,7 +212,7 @@ endif()
 
 target_include_directories(hlc_app PRIVATE
 	"${HLC_GENERATED_DIR}"
-	"${HLC_HASHLINK_INCLUDE_DIR}"
+	"${HLC_MINTA_INCLUDE_DIR}"
 )
 
 target_compile_definitions(hlc_app PRIVATE
@@ -223,22 +233,22 @@ elseif(MINGW)
 endif()
 
 if(WIN32 AND MSVC)
-	hlc_find_windows_import_library(HLC_HASHLINK_LIBRARY "libhl")
-	if(NOT HLC_HASHLINK_LIBRARY)
-		message(FATAL_ERROR "Could not find libhl.lib under HASHLINK='${HASHLINK}'.")
+	hlc_find_windows_import_library(HLC_MINTA_LIBRARY "libminta")
+	if(NOT HLC_MINTA_LIBRARY)
+		message(FATAL_ERROR "Could not find libminta.lib under MINTA='${MINTA}'.")
 	endif()
 else()
-	find_library(HLC_HASHLINK_LIBRARY
-		NAMES hl
+	find_library(HLC_MINTA_LIBRARY
+		NAMES minta
 		HINTS ${HLC_NATIVE_SEARCH_DIRS}
 		NO_DEFAULT_PATH
 	)
-	if(NOT HLC_HASHLINK_LIBRARY)
-		message(FATAL_ERROR "Could not find libhl under HASHLINK='${HASHLINK}'.")
+	if(NOT HLC_MINTA_LIBRARY)
+		message(FATAL_ERROR "Could not find libminta under MINTA='${MINTA}'.")
 	endif()
 endif()
 
-target_link_libraries(hlc_app PRIVATE "${HLC_HASHLINK_LIBRARY}")
+target_link_libraries(hlc_app PRIVATE "${HLC_MINTA_LIBRARY}")
 
 set(HLC_NATIVE_LINK_LIBRARIES)
 ::foreach libraries::
@@ -250,7 +260,7 @@ endif()
 
 if(NOT _native_lib)
 	message(FATAL_ERROR
-		"Could not resolve HashLink native library '::name::'. "
+		"Could not resolve MintaVM native library '::name::'. "
 		"Searched: ${HLC_NATIVE_SEARCH_DIRS}"
 	)
 endif()
@@ -267,7 +277,7 @@ if(UNIX)
 	foreach(_native_lib IN LISTS HLC_NATIVE_LINK_LIBRARIES)
 		get_filename_component(_native_name "${_native_lib}" NAME)
 
-		if(_native_name MATCHES "^uv\\.(hdll|limen)$")
+		if(_native_name MATCHES "^uv\\.(hdll|bael)$")
 			set(_hlc_needs_libuv TRUE)
 			break()
 		endif()
@@ -301,12 +311,12 @@ endif()
 
 if(APPLE)
 	set_target_properties(hlc_app PROPERTIES
-		BUILD_RPATH "@executable_path;${HASHLINK};${HASHLINK}/lib"
+		BUILD_RPATH "@executable_path;${MINTA};${MINTA}/lib"
 		INSTALL_RPATH "@executable_path"
 	)
 elseif(UNIX)
 	set_target_properties(hlc_app PROPERTIES
-		BUILD_RPATH "$ORIGIN;${HASHLINK};${HASHLINK}/lib"
+		BUILD_RPATH "$ORIGIN;${MINTA};${MINTA}/lib"
 		INSTALL_RPATH "$ORIGIN"
 	)
 endif()
@@ -322,7 +332,7 @@ if(HLC_COPY_RUNTIME_MODULES)
 
 		file(GLOB _hlc_candidates CONFIGURE_DEPENDS
 			"${_dir}/*.hdll"
-			"${_dir}/*.limen"
+			"${_dir}/*.bael"
 		)
 
 		if(WIN32)

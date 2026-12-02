@@ -1,4 +1,4 @@
-set(HEAPS_INCLUDE_DIRS
+set(NIPA_INCLUDE_DIRS
     ${INCLUDES_BASE_DIR}/mikktspace
     ${INCLUDES_BASE_DIR}/meshoptimizer
     ${INCLUDES_BASE_DIR}/vhacd
@@ -6,7 +6,7 @@ set(HEAPS_INCLUDE_DIRS
     .
 )
 
-add_library(heaps.hdll
+add_library(nipa.hdll
     ${INCLUDES_BASE_DIR}/mikktspace/mikktspace.c
     ${INCLUDES_BASE_DIR}/meshoptimizer/allocator.cpp
     ${INCLUDES_BASE_DIR}/meshoptimizer/clusterizer.cpp
@@ -35,19 +35,19 @@ add_library(heaps.hdll
     renderdoc.c
 )
 
-set_as_hdll(heaps)
+set_as_hdll(nipa)
 
-target_include_directories(heaps.hdll
+target_include_directories(nipa.hdll
     PRIVATE
-    ${HEAPS_INCLUDE_DIRS}
+    ${NIPA_INCLUDE_DIRS}
 )
 
-target_link_libraries(heaps.hdll
-    libhl
+target_link_libraries(nipa.hdll
+    libminta
 )
 
 install(
     TARGETS
-        heaps.hdll
+        nipa.hdll
     DESTINATION ${HDLL_DESTINATION}
 )

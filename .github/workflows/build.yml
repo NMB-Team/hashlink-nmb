@@ -90,10 +90,11 @@ jobs:
         set -eux
 
         haxelib setup ~/haxelib
+        haxelib dev minta other/haxelib
         haxelib dev hashlink other/haxelib
         haxelib list
 
-    - name: "Build: HashLink"
+    - name: "Build: MintaVM"
       run: |
         set -eux
 
@@ -154,30 +155,30 @@ jobs:
                 export PATH=$(pwd)/build/bin:$PATH
                 ;;
               *)
-                cmake --install build --prefix /tmp/hashlink
-                if [ -f /tmp/hashlink/hl ]; then /tmp/hashlink/hl --version; fi
+                cmake --install build --prefix /tmp/minta
+                if [ -f /tmp/minta/minta ]; then /tmp/minta/minta --version; fi
                 ;;
             esac
             cd build && ctest --verbose --build-config ${{ matrix.cmake_configuration }}
             ;;
           vs2026)
-            ${{ env.WINDOWS_BUILD_FOLDER }}/hl.exe --version
+            ${{ env.WINDOWS_BUILD_FOLDER }}/minta.exe --version
             ;;
           make*)
-            ./hl --version
+            ./minta --version
             case ${{ matrix.target }} in
-              linux)  ldd -v ./hl ;;
-              darwin) otool -L ./hl ;;
+              linux)  ldd -v ./minta ;;
+              darwin) otool -L ./minta ;;
             esac
 
             haxe -hl hello.hl -cp other/tests -main HelloWorld -D interp \
               ${{ matrix.architecture == 32 && '-D hl-legacy32' || '' }}
-            ./hl hello.hl
+            ./minta hello.hl
 
             # ensure the executable still works when installed globally
             cp hello.hl /tmp
             pushd /tmp
-            hl hello.hl
+            minta hello.hl
             popd
 
             haxe -hl src/_main.c -cp other/tests -main HelloWorld
@@ -212,16 +213,16 @@ jobs:
 
         case "${{ matrix.build_system }}" in
           cmake*)
-            dist_folder=hashlink-${short_commit}-${platform_name}-${{ matrix.build_system }}
+            dist_folder=minta-${short_commit}-${platform_name}-${{ matrix.build_system }}
             cd build && cpack -D CPACK_PACKAGE_FILE_NAME=$dist_folder -C ${{ matrix.cmake_configuration }}
 
-            echo "HASHLINK_DISTRIBUTION=build/bin/$dist_folder.${{ matrix.archive_ext }}" >> $GITHUB_ENV
+            echo "MINTA_DISTRIBUTION=build/bin/$dist_folder.${{ matrix.archive_ext }}" >> $GITHUB_ENV
             ;;
           *)
-            dist_folder=hashlink-${short_commit}-${platform_name}
+            dist_folder=minta-${short_commit}-${platform_name}
             make PACKAGE_NAME=$dist_folder MARCH=${{ matrix.architecture }} release
 
-            echo "HASHLINK_DISTRIBUTION=$dist_folder.${{ matrix.archive_ext }}" >> $GITHUB_ENV
+            echo "MINTA_DISTRIBUTION=$dist_folder.${{ matrix.archive_ext }}" >> $GITHUB_ENV
             ;;
         esac
 
@@ -230,7 +231,7 @@ jobs:
       uses: actions/upload-artifact@v7.0.1
       with:
         name: ${{ matrix.target }}-${{ matrix.build_system }}-${{ matrix.architecture }}
-        path: ${{ env.HASHLINK_DISTRIBUTION }}
+        path: ${{ env.MINTA_DISTRIBUTION }}
 
   ###########################################################
   build-darwin:
@@ -308,10 +309,10 @@ jobs:
   #       set -eux
 
   #       haxelib setup ~/haxelib
-  #       haxelib install hashlink
+  #       haxelib install minta
   #       haxelib list
 
-  #   - name: "Build: Hashlink"
+  #   - name: "Build: MintaVM"
   #     run: |
   #       set -ex
   #       cmake -B build -G Ninja --toolchain $ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
@@ -375,8 +376,8 @@ jobs:
     - name: Install binary (Linux/Mac)
       if: matrix.os != 'windows'
       run: |
-        tar -xvzf hashlink-*.tar.gz
-        package_dir=$(echo hashlink-*/)
+        tar -xvzf minta-*.tar.gz
+        package_dir=$(echo minta-*/)
         binary_dir="$package_dir"
         library_dir="$package_dir"
         if [[ -d "$package_dir/bin" ]]; then
@@ -386,8 +387,8 @@ jobs:
           library_dir="$package_dir/lib"
         fi
         sudo mkdir -p /usr/local/{bin,lib,include}
-        sudo cp "$binary_dir/hl" /usr/local/bin/
-        sudo cp "$library_dir"/libhl.* "$library_dir"/*.hdll /usr/local/lib/
+        sudo cp "$binary_dir/minta" /usr/local/bin/
+        sudo cp "$library_dir"/libminta.* "$library_dir"/*.hdll /usr/local/lib/
         if [[ "${{ matrix.os }}" == "darwin" ]]; then
           sudo cp "$library_dir"/*.hdll "$library_dir"/*.dylib /usr/local/bin/
         fi
@@ -399,17 +400,19 @@ jobs:
     - name: Install binary (Windows)
       if: matrix.os == 'windows'
       run: |
-        unzip hashlink-*.zip
-        echo $(cygpath -w $(pwd)/hashlink-*/) >> $GITHUB_PATH
+        unzip minta-*.zip
+        echo $(cygpath -w $(pwd)/minta-*/) >> $GITHUB_PATH
 
     - name: Check binary
-      run: hl --version
+      run: minta --version
     - uses: krdlab/setup-haxe@master
       with:
         haxe-version: latest
 
     - name: Setup haxelib
-      run: haxelib dev hashlink ./other/haxelib
+      run: |
+        haxelib dev minta ./other/haxelib
+        haxelib dev hashlink ./other/haxelib
 
     - name: Get Haxe commit SHA
       id: haxe_sha
@@ -429,6 +432,15 @@ jobs:
         repository: HaxeFoundation/haxe
         path: haxe
         ref: ${{ steps.haxe_sha.outputs.sha }}
+
+    - name: Configure MintaVM installation root
+      run: |
+        runtime_dir=$(dirname "$(command -v minta)")
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          echo "MINTA=$(cygpath -w "$runtime_dir")" >> "$GITHUB_ENV"
+        else
+          echo "MINTA=$(dirname "$runtime_dir")" >> "$GITHUB_ENV"
+        fi
 
     - name: Test
       timeout-minutes: 20
@@ -524,27 +536,27 @@ jobs:
         full_commit=$(git rev-parse HEAD)
         mkdir -p updater-assets
         python3 other/tools/make_update_manifest.py \
-          "artifacts/linux-cmake-64/hashlink-${short_commit}-linux-amd64-cmake.tar.gz" \
+          "artifacts/linux-cmake-64/minta-${short_commit}-linux-amd64-cmake.tar.gz" \
           linux-amd64 "$full_commit" updater-assets
         python3 other/tools/make_update_manifest.py \
-          "artifacts/linux-cmake-arm64/hashlink-${short_commit}-linux-arm64-cmake.tar.gz" \
+          "artifacts/linux-cmake-arm64/minta-${short_commit}-linux-arm64-cmake.tar.gz" \
           linux-arm64 "$full_commit" updater-assets
         python3 other/tools/make_update_manifest.py \
-          "artifacts/windows-cmake-64/hashlink-${short_commit}-win64-cmake.zip" \
+          "artifacts/windows-cmake-64/minta-${short_commit}-win64-cmake.zip" \
           win64 "$full_commit" updater-assets
-        cp "artifacts/linux-cmake-64/hashlink-${short_commit}-linux-amd64-cmake.tar.gz" updater-assets/hashlink-latest-linux-amd64.tar.gz
-        cp "artifacts/linux-cmake-arm64/hashlink-${short_commit}-linux-arm64-cmake.tar.gz" updater-assets/hashlink-latest-linux-arm64.tar.gz
-        cp "artifacts/windows-cmake-64/hashlink-${short_commit}-win64-cmake.zip" updater-assets/hashlink-latest-win64.zip
+        cp "artifacts/linux-cmake-64/minta-${short_commit}-linux-amd64-cmake.tar.gz" updater-assets/minta-latest-linux-amd64.tar.gz
+        cp "artifacts/linux-cmake-arm64/minta-${short_commit}-linux-arm64-cmake.tar.gz" updater-assets/minta-latest-linux-arm64.tar.gz
+        cp "artifacts/windows-cmake-64/minta-${short_commit}-win64-cmake.zip" updater-assets/minta-latest-win64.zip
         assets=(
-          # "artifacts/darwin-cmake-64/hashlink-${short_commit}-darwin-cmake.tar.gz#hashlink-latest-darwin.tar.gz"
-          # "artifacts/darwin-cmake-arm64/hashlink-${short_commit}-darwin-arm64-cmake.tar.gz#hashlink-latest-darwin-arm64.tar.gz"
-          # "artifacts/windows-cmake-mingw-64/hashlink-${short_commit}-win64-cmake-mingw.zip#hashlink-latest-win64-mingw.zip"
-          updater-assets/hashlink-latest-win64.zip
-          updater-assets/hashlink-latest-win64.manifest
-          updater-assets/hashlink-latest-linux-amd64.tar.gz
-          updater-assets/hashlink-latest-linux-amd64.manifest
-          updater-assets/hashlink-latest-linux-arm64.tar.gz
-          updater-assets/hashlink-latest-linux-arm64.manifest
+          # "artifacts/darwin-cmake-64/minta-${short_commit}-darwin-cmake.tar.gz#minta-latest-darwin.tar.gz"
+          # "artifacts/darwin-cmake-arm64/minta-${short_commit}-darwin-arm64-cmake.tar.gz#minta-latest-darwin-arm64.tar.gz"
+          # "artifacts/windows-cmake-mingw-64/minta-${short_commit}-win64-cmake-mingw.zip#minta-latest-win64-mingw.zip"
+          updater-assets/minta-latest-win64.zip
+          updater-assets/minta-latest-win64.manifest
+          updater-assets/minta-latest-linux-amd64.tar.gz
+          updater-assets/minta-latest-linux-amd64.manifest
+          updater-assets/minta-latest-linux-arm64.tar.gz
+          updater-assets/minta-latest-linux-arm64.manifest
         )
 
         if ! gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -552,7 +564,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "HashLink Nightly Build" \
+            --title "MintaVM Nightly Build" \
             "${assets[@]}"
           exit 0
         fi

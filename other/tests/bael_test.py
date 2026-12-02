@@ -27,27 +27,27 @@ def manifest(files, commit=COMMIT, platform=PLATFORM):
 
 with tempfile.TemporaryDirectory() as temporary:
 	base = pathlib.Path(temporary)
-	root = base / "HashLink root"
+	root = base / "MintaVM root"
 	root.mkdir()
 	release = base / "release"
 	release.mkdir()
-	executable = root / ("hl.exe" if os.name == "nt" else "hl")
+	executable = root / ("minta.exe" if os.name == "nt" else "minta")
 	shutil.copy2(RUNNER, executable)
 	env = dict(os.environ, HL_TEST_RELEASE=str(release))
 	hl_platform = "win64" if os.name == "nt" else "linux-arm64" if PLATFORM == "linux-arm64" else "linux-amd64"
 	hl_manifest = manifest({executable.name: executable.read_bytes()}, platform=hl_platform).replace("\t-\t", "\texecutable\t")
-	(root / ".hl-manifest").write_text(hl_manifest, encoding="utf-8", newline="\n")
+	(root / ".minta-manifest").write_text(hl_manifest, encoding="utf-8", newline="\n")
 
 	def run(*args, code=0, contains=None):
 		result = subprocess.run([str(executable), *args], env=env, capture_output=True, text=True)
 		assert result.returncode == code, (args, result.returncode, result.stdout, result.stderr)
 		if contains:
 			assert contains in result.stdout + result.stderr, (args, result.stdout, result.stderr)
-		assert (root / ".hl-manifest").read_text() == hl_manifest
+		assert (root / ".minta-manifest").read_text() == hl_manifest
 		return result
 
 	def publish(files, commit=COMMIT, text=None, archive_files=None, bad_digest=None, symlink=False):
-		name = f"limen-{PLATFORM}"
+		name = f"bael-{PLATFORM}"
 		package = release / (name + (".zip" if os.name == "nt" else ".tar.gz"))
 		entries = files if archive_files is None else archive_files
 		if os.name == "nt":
@@ -82,115 +82,115 @@ with tempfile.TemporaryDirectory() as temporary:
 		(release / "release.json").write_text(json.dumps({"assets": assets}))
 
 	print("CLI parsing and platform selection")
-	for args in ((), ("limen",), ("limen", "unknown"), ("limen", "status", "extra"), ("limen", "remove", "--force")):
+	for args in ((), ("bael",), ("bael", "unknown"), ("bael", "status", "extra"), ("bael", "remove", "--force")):
 		run(*args, code=1, contains="usage")
-	run("limen", "status", contains="not installed")
-	run("limen", "update", code=1, contains="not installed")
-	run("limen", "reinstall", code=1, contains="not installed")
-	run("limen", "remove", code=1, contains="not installed")
+	run("bael", "status", contains="not installed")
+	run("bael", "update", code=1, contains="not installed")
+	run("bael", "reinstall", code=1, contains="not installed")
+	run("bael", "remove", code=1, contains="not installed")
 
 	print("Install and repair")
-	first = {"limen.hdll": b"Limen v1", "opengl.limen": b"renderer", "old.limen": b"obsolete"}
+	first = {"bael.hdll": b"Bael v1", "opengl.bael": b"renderer", "old.bael": b"obsolete"}
 	publish(first)
-	run("limen", "install")
-	run("limen", "install", code=1, contains="already installed")
-	run("limen", "update", contains="up to date")
-	run("limen", "status", contains=COMMIT)
+	run("bael", "install")
+	run("bael", "install", code=1, contains="already installed")
+	run("bael", "update", contains="up to date")
+	run("bael", "status", contains=COMMIT)
 	for name, data in first.items():
 		assert (root / name).read_bytes() == data
-	(root / "opengl.limen").unlink()
-	(root / "limen.hdll").write_bytes(b"corrupted")
-	status = run("limen", "status").stdout
+	(root / "opengl.bael").unlink()
+	(root / "bael.hdll").write_bytes(b"corrupted")
+	status = run("bael", "status").stdout
 	assert "Missing: 1" in status and "Modified: 1" in status
-	run("limen", "update")
-	assert (root / "opengl.limen").read_bytes() == first["opengl.limen"]
-	assert (root / "limen.hdll").read_bytes() == first["limen.hdll"]
-	run("limen", "update", contains="up to date")
-	run("limen", "reinstall", contains="reinstalled")
-	assert (root / "limen.hdll").read_bytes() == first["limen.hdll"]
+	run("bael", "update")
+	assert (root / "opengl.bael").read_bytes() == first["opengl.bael"]
+	assert (root / "bael.hdll").read_bytes() == first["bael.hdll"]
+	run("bael", "update", contains="up to date")
+	run("bael", "reinstall", contains="reinstalled")
+	assert (root / "bael.hdll").read_bytes() == first["bael.hdll"]
 
 	if sys.platform != "darwin":
-		print("HashLink updater preserves Limen ownership")
-		def publish_hashlink(files):
-			name = f"hashlink-latest-{hl_platform}"
+		print("MintaVM updater preserves Bael ownership")
+		def publish_minta(files):
+			name = f"minta-latest-{hl_platform}"
 			metadata = release / (name + ".manifest")
 			metadata.write_text(manifest(files, platform=hl_platform).replace(f"\t-\t{executable.name}\n", f"\texecutable\t{executable.name}\n"), newline="\n")
 			package = release / (name + (".zip" if os.name == "nt" else ".tar.gz"))
 			if os.name == "nt":
 				with zipfile.ZipFile(package, "w") as archive:
 					for path, data in files.items():
-						archive.writestr("hashlink-build/bin/" + path, data)
+						archive.writestr("minta-build/bin/" + path, data)
 			else:
 				with tarfile.open(package, "w:gz", format=tarfile.USTAR_FORMAT) as archive:
 					for path, data in files.items():
-						member = tarfile.TarInfo("hashlink-build/bin/" + path if path == "hl" else "hashlink-build/lib/" + path)
+						member = tarfile.TarInfo("minta-build/bin/" + path if path == "minta" else "minta-build/lib/" + path)
 						member.size = len(data)
 						archive.addfile(member, io.BytesIO(data))
 			(release / "release.json").write_text(json.dumps({"assets": [
 				{"name": asset.name, "digest": "sha256:" + hashlib.sha256(asset.read_bytes()).hexdigest()}
 				for asset in (metadata, package)
 			]}))
-		limen_state = (root / ".limen-manifest").read_bytes()
-		publish_hashlink({executable.name: executable.read_bytes()})
+		bael_state = (root / ".bael-manifest").read_bytes()
+		publish_minta({executable.name: executable.read_bytes()})
 		run("update", "--check")
-		publish_hashlink({executable.name: executable.read_bytes(), "limen.hdll": b"HashLink conflict"})
+		publish_minta({executable.name: executable.read_bytes(), "bael.hdll": b"MintaVM conflict"})
 		run("update", "--check", code=1, contains="ownership conflict")
-		assert (root / ".limen-manifest").read_bytes() == limen_state
-		assert (root / "limen.hdll").read_bytes() == first["limen.hdll"]
+		assert (root / ".bael-manifest").read_bytes() == bael_state
+		assert (root / "bael.hdll").read_bytes() == first["bael.hdll"]
 
 	print("Update and obsolete file preservation")
-	(root / "old.limen").write_bytes(b"user changes")
-	second = {"limen.hdll": b"Limen v2", "vulkan.limen": b"new renderer"}
+	(root / "old.bael").write_bytes(b"user changes")
+	second = {"bael.hdll": b"Bael v2", "vulkan.bael": b"new renderer"}
 	publish(second, commit="a" * 40)
-	run("limen", "update")
-	assert (root / "old.limen").read_bytes() == b"user changes"
-	assert not (root / "opengl.limen").exists()
-	run("limen", "status", contains="a" * 40)
-	run("limen", "update", contains="up to date")
-	(root / "vulkan.limen").write_bytes(b"modified before reinstall")
-	(root / "unmanaged.limen").write_bytes(b"user file")
-	run("limen", "reinstall", contains="reinstalled")
-	assert (root / "vulkan.limen").read_bytes() == second["vulkan.limen"]
-	assert (root / "unmanaged.limen").read_bytes() == b"user file"
+	run("bael", "update")
+	assert (root / "old.bael").read_bytes() == b"user changes"
+	assert not (root / "opengl.bael").exists()
+	run("bael", "status", contains="a" * 40)
+	run("bael", "update", contains="up to date")
+	(root / "vulkan.bael").write_bytes(b"modified before reinstall")
+	(root / "unmanaged.bael").write_bytes(b"user file")
+	run("bael", "reinstall", contains="reinstalled")
+	assert (root / "vulkan.bael").read_bytes() == second["vulkan.bael"]
+	assert (root / "unmanaged.bael").read_bytes() == b"user file"
 
 	print("Removal preserves modified and unmanaged files")
-	(root / "vulkan.limen").write_bytes(b"user changes")
-	(root / "custom.limen").write_bytes(b"unmanaged")
-	run("limen", "remove", code=2, contains="manifest retained")
-	assert not (root / "limen.hdll").exists()
-	assert (root / ".limen-manifest").exists()
-	assert (root / "vulkan.limen").read_bytes() == b"user changes"
-	(root / "vulkan.limen").unlink()
-	run("limen", "remove")
-	assert not (root / ".limen-manifest").exists()
-	assert (root / "custom.limen").read_bytes() == b"unmanaged"
-	assert (root / "old.limen").read_bytes() == b"user changes"
+	(root / "vulkan.bael").write_bytes(b"user changes")
+	(root / "custom.bael").write_bytes(b"unmanaged")
+	run("bael", "remove", code=2, contains="manifest retained")
+	assert not (root / "bael.hdll").exists()
+	assert (root / ".bael-manifest").exists()
+	assert (root / "vulkan.bael").read_bytes() == b"user changes"
+	(root / "vulkan.bael").unlink()
+	run("bael", "remove")
+	assert not (root / ".bael-manifest").exists()
+	assert (root / "custom.bael").read_bytes() == b"unmanaged"
+	assert (root / "old.bael").read_bytes() == b"user changes"
 
 	print("Ownership conflicts and invalid releases")
-	for files in ({"limen.hdll": b"valid", executable.name: b"bad"}, {"limen.hdll": b"valid", "bin/" + executable.name: b"bad"}, {"limen.hdll": b"valid", ".hl-manifest": b"bad"}):
+	for files in ({"bael.hdll": b"valid", executable.name: b"bad"}, {"bael.hdll": b"valid", "bin/" + executable.name: b"bad"}, {"bael.hdll": b"valid", ".minta-manifest": b"bad"}):
 		publish(files)
-		run("limen", "install", code=1, contains="conflict" if ".hl-manifest" not in files else "verification failed")
-		assert not (root / "limen.hdll").exists()
-	(root / "limen.hdll").write_bytes(b"unmanaged")
-	publish({"limen.hdll": b"valid"})
-	run("limen", "install", code=1)
-	assert (root / "limen.hdll").read_bytes() == b"unmanaged"
-	(root / "limen.hdll").unlink()
+		run("bael", "install", code=1, contains="conflict" if ".minta-manifest" not in files else "verification failed")
+		assert not (root / "bael.hdll").exists()
+	(root / "bael.hdll").write_bytes(b"unmanaged")
+	publish({"bael.hdll": b"valid"})
+	run("bael", "install", code=1)
+	assert (root / "bael.hdll").read_bytes() == b"unmanaged"
+	(root / "bael.hdll").unlink()
 	for kwargs in ({"text": "invalid\n"}, {"bad_digest": ".manifest"}, {"bad_digest": ".zip" if os.name == "nt" else ".gz"},
-				{"archive_files": {"../escape": b"bad"}}, {"symlink": True}, {"archive_files": {"limen.hdll": b"wrong"}}, {"text": manifest({"limen.hdll": b"valid"}, platform="wrong")},
-				{"text": manifest({".limen-manifest": b"bad", "limen.hdll": b"valid"})}):
-		publish({"limen.hdll": b"valid"}, **kwargs)
-		run("limen", "install", code=1)
-		assert not (root / ".limen-manifest").exists()
-		assert not (root / "limen.hdll").exists()
+				{"archive_files": {"../escape": b"bad"}}, {"symlink": True}, {"archive_files": {"bael.hdll": b"wrong"}}, {"text": manifest({"bael.hdll": b"valid"}, platform="wrong")},
+				{"text": manifest({".bael-manifest": b"bad", "bael.hdll": b"valid"})}):
+		publish({"bael.hdll": b"valid"}, **kwargs)
+		run("bael", "install", code=1)
+		assert not (root / ".bael-manifest").exists()
+		assert not (root / "bael.hdll").exists()
 		assert not (base / "escape").exists()
-	for protected in ("bin/.limen-manifest", "bin/.hl-manifest", ".LIMEN-manifest" if os.name == "nt" else ".limen-other"):
-		publish({"limen.hdll": b"valid", protected: b"bad"})
-		run("limen", "install", code=1)
-		assert not (root / ".limen-manifest").exists()
-	publish({"limen.hdll": b"valid"}, text=manifest({"../escape": b"bad"}))
-	run("limen", "install", code=1)
-	(root / ".limen-manifest").write_text("invalid\n")
-	run("limen", "remove", code=1, contains="invalid installed manifest")
+	for protected in ("bin/.bael-manifest", "bin/.minta-manifest", ".BAEL-manifest" if os.name == "nt" else ".bael-other"):
+		publish({"bael.hdll": b"valid", protected: b"bad"})
+		run("bael", "install", code=1)
+		assert not (root / ".bael-manifest").exists()
+	publish({"bael.hdll": b"valid"}, text=manifest({"../escape": b"bad"}))
+	run("bael", "install", code=1)
+	(root / ".bael-manifest").write_text("invalid\n")
+	run("bael", "remove", code=1, contains="invalid installed manifest")
 
-print("Limen lifecycle tests passed")
+print("Bael lifecycle tests passed")

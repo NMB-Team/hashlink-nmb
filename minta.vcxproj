@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <ProjectGuid>{BBF750D2-6DD2-4A41-AC3A-07C070B94FA1}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <RootNamespace>hl</RootNamespace>
+    <RootNamespace>minta</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -99,7 +99,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;user32.lib;winhttp.lib</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;user32.lib;winhttp.lib</AdditionalDependencies>
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
       <DataExecutionPrevention>false</DataExecutionPrevention>
       <LargeAddressAware>true</LargeAddressAware>
@@ -122,7 +122,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;user32.lib;winhttp.lib;include/vtune/jitprofiling.lib</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;user32.lib;winhttp.lib;include/vtune/jitprofiling.lib</AdditionalDependencies>
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
       <DataExecutionPrevention>false</DataExecutionPrevention>
       <StackReserveSize>4194304</StackReserveSize>
@@ -151,7 +151,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>libhl.lib;user32.lib;winhttp.lib</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;user32.lib;winhttp.lib</AdditionalDependencies>
       <LargeAddressAware>true</LargeAddressAware>
     </Link>
     <Manifest>
@@ -177,7 +177,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>libhl.lib;user32.lib;winhttp.lib;include/vtune/jitprofiling.lib</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;user32.lib;winhttp.lib;include/vtune/jitprofiling.lib</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
@@ -198,7 +198,7 @@
     <ClCompile Include="src\update\update_util.c">
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
     </ClCompile>
-    <ClCompile Include="src\update\limen_update.c">
+    <ClCompile Include="src\update\bael_update.c">
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
     </ClCompile>
     <ClCompile Include="src\update\update_core.c">
@@ -266,4 +266,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <Target Name="CopyLegacyVmCommand" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)hl.exe" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

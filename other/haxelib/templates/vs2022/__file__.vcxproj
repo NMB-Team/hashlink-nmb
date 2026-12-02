@@ -73,26 +73,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <IntDir>$(ProjectDir)\$(Configuration)\</IntDir>
-    <IncludePath>$$makePath(::relDir::);$(HASHLINK)/include;$(HASHLINK)/src;$(IncludePath)</IncludePath>
-    <LibraryPath>$(HASHLINK);$(HASHLINK)/lib;$(HASHLINK)/bin;$(HASHLINK)/$(Configuration);$(LibraryPath)</LibraryPath>
+    <IncludePath>$$makePath(::relDir::);$(MINTA)/include;$(MINTA)/src;$(IncludePath)</IncludePath>
+    <LibraryPath>$(MINTA);$(MINTA)/lib;$(MINTA)/bin;$(MINTA)/$(Configuration);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <IntDir>$(ProjectDir)\$(Configuration)\</IntDir>
-    <IncludePath>$$makePath(::relDir::);$(HASHLINK)/include;$(HASHLINK)/src;$(IncludePath)</IncludePath>
-    <LibraryPath>$(HASHLINK);$(HASHLINK)/lib;$(HASHLINK)/bin;$(HASHLINK)/$(Configuration);$(LibraryPath)</LibraryPath>
+    <IncludePath>$$makePath(::relDir::);$(MINTA)/include;$(MINTA)/src;$(IncludePath)</IncludePath>
+    <LibraryPath>$(MINTA);$(MINTA)/lib;$(MINTA)/bin;$(MINTA)/$(Configuration);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <IntDir>$(ProjectDir)\$(Platform)\$(Configuration)\</IntDir>
-    <IncludePath>$$makePath(::relDir::);$(HASHLINK)/include;$(HASHLINK)/src;$(IncludePath)</IncludePath>
-    <LibraryPath>$(HASHLINK);$(HASHLINK)/lib;$(HASHLINK)/bin;$(HASHLINK)/x64/$(Configuration);$(LibraryPath)</LibraryPath>
+    <IncludePath>$$makePath(::relDir::);$(MINTA)/include;$(MINTA)/src;$(IncludePath)</IncludePath>
+    <LibraryPath>$(MINTA);$(MINTA)/lib;$(MINTA)/bin;$(MINTA)/x64/$(Configuration);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <IntDir>$(ProjectDir)\$(Platform)\$(Configuration)\</IntDir>
-    <IncludePath>$$makePath(::relDir::);$(HASHLINK)/include;$(HASHLINK)/src;$(IncludePath)</IncludePath>
-    <LibraryPath>$(HASHLINK);$(HASHLINK)/lib;$(HASHLINK)/bin;$(HASHLINK)/x64/$(Configuration);$(LibraryPath)</LibraryPath>
+    <IncludePath>$$makePath(::relDir::);$(MINTA)/include;$(MINTA)/src;$(IncludePath)</IncludePath>
+    <LibraryPath>$(MINTA);$(MINTA)/lib;$(MINTA)/bin;$(MINTA)/x64/$(Configuration);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -111,7 +111,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -135,7 +135,7 @@
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -155,7 +155,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -179,7 +179,7 @@
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>libhl.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
+      <AdditionalDependencies>libminta.lib;delayimp.lib::foreach libraries::;::name::.lib::end::</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -208,10 +208,10 @@
     </CL>
     <Error Condition="'$(HLC_C23_EXIT_CODE)' != '0'" Text="HLC requires a compiler with C23 /std:clatest support." />
   </Target>
-  <Target Name="CopyLimenModules" AfterTargets="Build" Condition="'$(HASHLINK)' != ''">
+  <Target Name="CopyBaelModules" AfterTargets="Build" Condition="'$(MINTA)' != ''">
     <ItemGroup>
-      <LimenModule Include="$(HASHLINK)\*.limen;$(HASHLINK)\lib\*.limen;$(HASHLINK)\bin\*.limen" />
+      <BaelModule Include="$(MINTA)\*.bael;$(MINTA)\lib\*.bael;$(MINTA)\bin\*.bael" />
     </ItemGroup>
-    <Copy SourceFiles="@(LimenModule)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'@(LimenModule)' != ''" />
+    <Copy SourceFiles="@(BaelModule)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'@(BaelModule)' != ''" />
   </Target>
 </Project>

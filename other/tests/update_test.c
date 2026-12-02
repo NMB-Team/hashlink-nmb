@@ -25,23 +25,23 @@
 static void manifest_tests(void) {
 	char text[1024];
 	const char* hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-	snprintf(text, sizeof(text), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\texecutable\thl.exe\n%s\t4\t-\tlibhl.dll\n", hash, hash);
+	snprintf(text, sizeof(text), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\texecutable\tminta.exe\n%s\t4\t-\tlibminta.dll\n", hash, hash);
 	update_manifest manifest;
 	assert(update_parse_manifest(text, strlen(text), &manifest));
 	assert(manifest.count == 2);
-	assert(update_find_file(&manifest, "hl.exe") != NULL);
+	assert(update_find_file(&manifest, "minta.exe") != NULL);
 	assert(update_find_file(&manifest, "custom_plugin.hdll") == NULL);
 	update_free_manifest(&manifest);
 
 	char duplicate[1024];
-	snprintf(duplicate, sizeof(duplicate), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\t-\thl.exe\n%s\t3\t-\thl.exe\n", hash, hash);
+	snprintf(duplicate, sizeof(duplicate), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\t-\tminta.exe\n%s\t3\t-\tminta.exe\n", hash, hash);
 	assert(!update_parse_manifest(duplicate, strlen(duplicate), &manifest));
 	char traversal[1024];
 	snprintf(traversal, sizeof(traversal), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\t-\t../bad.xx\n", hash);
 	assert(!update_parse_manifest(traversal, strlen(traversal), &manifest));
-	snprintf(traversal, sizeof(traversal), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\tinvalid\t-\thl.exe\n", hash);
+	snprintf(traversal, sizeof(traversal), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\tinvalid\t-\tminta.exe\n", hash);
 	assert(!update_parse_manifest(traversal, strlen(traversal), &manifest));
-	snprintf(traversal, sizeof(traversal), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\tunknown\thl.exe\n", hash);
+	snprintf(traversal, sizeof(traversal), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\tunknown\tminta.exe\n", hash);
 	assert(!update_parse_manifest(traversal, strlen(traversal), &manifest));
 	snprintf(traversal, sizeof(traversal), "format\t1\nplatform\twin64\ncommit\t0123456789abcdef0123456789abcdef01234567\n\n%s\t3\t-\t/absolute\n", hash);
 	assert(!update_parse_manifest(traversal, strlen(traversal), &manifest));
@@ -53,8 +53,8 @@ static void manifest_tests(void) {
 }
 
 static void release_digest_tests(void) {
-	const char* manifest_name = "hashlink-latest-win64.manifest";
-	const char* package_name = "hashlink-latest-win64.zip";
+	const char* manifest_name = "minta-latest-win64.manifest";
+	const char* package_name = "minta-latest-win64.zip";
 	const char* manifest_digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 	const char* package_digest = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 	char json[1024], manifest_hash[65], package_hash[65];
@@ -125,42 +125,42 @@ static void hash_and_status_tests(void) {
 static void path_tests(void) {
 	char platform[24], root[256], target[256];
 	const char* executable;
-	assert(update_archive_path("hashlink-build/hl.exe", "win64", target, sizeof(target)));
-	assert(strcmp(target, "hl.exe") == 0);
-	assert(update_archive_path("hashlink-build/bin/libhl.dll", "win64", target, sizeof(target)));
-	assert(strcmp(target, "libhl.dll") == 0);
-	assert(update_archive_path("hashlink-build/bin/hl", "linux-amd64", target, sizeof(target)));
-	assert(strcmp(target, "hl") == 0);
-	assert(update_archive_path("hashlink-build/lib/libhl.so", "linux-amd64", target, sizeof(target)));
-	assert(strcmp(target, "libhl.so") == 0);
-	assert(!update_archive_path("hashlink-build/../escape", "linux-amd64", target, sizeof(target)));
+	assert(update_archive_path("minta-build/minta.exe", "win64", target, sizeof(target)));
+	assert(strcmp(target, "minta.exe") == 0);
+	assert(update_archive_path("minta-build/bin/libminta.dll", "win64", target, sizeof(target)));
+	assert(strcmp(target, "libminta.dll") == 0);
+	assert(update_archive_path("minta-build/bin/minta", "linux-amd64", target, sizeof(target)));
+	assert(strcmp(target, "minta") == 0);
+	assert(update_archive_path("minta-build/lib/libminta.so", "linux-amd64", target, sizeof(target)));
+	assert(strcmp(target, "libminta.so") == 0);
+	assert(!update_archive_path("minta-build/../escape", "linux-amd64", target, sizeof(target)));
 #if defined(_WIN32) || defined(__linux__)
 	assert(update_select_platform(platform, &executable));
 #ifdef _WIN32
 	assert(strcmp(platform, "win64") == 0);
-	assert(update_resolve_root("C:/Tools/hashlink/hl.exe", root, sizeof(root), (int[1]){ 0 }));
-	assert(strcmp(root, "C:/Tools/hashlink") == 0);
+	assert(update_resolve_root("C:/Tools/minta/minta.exe", root, sizeof(root), (int[1]){ 0 }));
+	assert(strcmp(root, "C:/Tools/minta") == 0);
 #else
 	assert(strcmp(platform, "linux-amd64") == 0 || strcmp(platform, "linux-arm64") == 0);
 #endif
 #endif
 	int prefix;
-	assert(update_resolve_root("/usr/local/bin/hl", root, sizeof(root), &prefix));
+	assert(update_resolve_root("/usr/local/bin/minta", root, sizeof(root), &prefix));
 #ifndef _WIN32
 	assert(prefix && strcmp(root, "/usr/local") == 0);
 	assert(update_install_path(root, prefix, "fmt.hdll", target, sizeof(target)));
 	assert(strcmp(target, "/usr/local/lib/fmt.hdll") == 0);
 	assert(update_install_path(root, 2, "fmt.hdll", target, sizeof(target)));
 	assert(strcmp(target, "/usr/local/lib64/fmt.hdll") == 0);
-	assert(update_install_path(root, 1, "bin/hl-tool", target, sizeof(target)));
-	assert(strcmp(target, "/usr/local/bin/hl-tool") == 0);
+	assert(update_install_path(root, 1, "bin/minta-tool", target, sizeof(target)));
+	assert(strcmp(target, "/usr/local/bin/minta-tool") == 0);
 #endif
-	assert(update_resolve_root("/opt/hashlink/hl", root, sizeof(root), &prefix));
+	assert(update_resolve_root("/opt/minta/minta", root, sizeof(root), &prefix));
 	assert(!prefix);
 	assert(update_install_path(root, prefix, "fmt.hdll", target, sizeof(target)));
-	assert(strcmp(target, "/opt/hashlink/fmt.hdll") == 0);
-	assert(update_install_path(root, prefix, "bin/hl-tool", target, sizeof(target)));
-	assert(strcmp(target, "/opt/hashlink/hl-tool") == 0);
+	assert(strcmp(target, "/opt/minta/fmt.hdll") == 0);
+	assert(update_install_path(root, prefix, "bin/minta-tool", target, sizeof(target)));
+	assert(strcmp(target, "/opt/minta/minta-tool") == 0);
 	assert(!update_install_path(root, prefix, "../escape", target, sizeof(target)));
 #if defined(_WIN32) || defined(__linux__)
 	char running[4096];
@@ -175,7 +175,7 @@ static void write_zip(const char* archive, const char* name, const char* content
 	assert(writer != NULL);
 	assert(mz_zip_writer_open_file(writer, archive, 0, 0) == MZ_OK);
 	mz_zip_file directory = { 0 };
-	directory.filename = "hashlink-build/";
+	directory.filename = "minta-build/";
 	directory.filename_size = (uint16_t)strlen(directory.filename);
 	directory.compression_method = MZ_COMPRESS_METHOD_STORE;
 	assert(mz_zip_writer_add_buffer(writer, "", 0, &directory) == MZ_OK);
@@ -192,9 +192,9 @@ static void write_zip(const char* archive, const char* name, const char* content
 static void archive_tests(void) {
 	char archive[128], stage[128], extracted[160];
 #ifdef _WIN32
-	const char *managed = "hl.exe", *entry = "hashlink-build/hl.exe", *platform = "win64";
+	const char *managed = "minta.exe", *entry = "minta-build/minta.exe", *platform = "win64";
 #else
-	const char *managed = "hl", *entry = "hashlink-build/bin/hl", *platform = "linux-amd64";
+	const char *managed = "minta", *entry = "minta-build/bin/minta", *platform = "linux-amd64";
 #endif
 #ifdef _WIN32
 	unsigned long pid = GetCurrentProcessId();
@@ -268,8 +268,8 @@ static void tar_archive_tests(void) {
 	snprintf(stage, sizeof(stage), "update-tar-stage-%ld", pid);
 	assert(mkdir(stage, 0700) == 0);
 	update_file files[2] = { { 0 }, { 0 } };
-	files[0].path = "libhl.so.2";
-	files[1].path = "libhl.so";
+	files[0].path = "libminta.so.2";
+	files[1].path = "libminta.so";
 	for (size_t i = 0; i < 2; i++) {
 		files[i].size = 3;
 		strcpy(files[i].hash, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
@@ -280,8 +280,8 @@ static void tar_archive_tests(void) {
 	strcpy(manifest.platform, "linux-amd64");
 	gzFile writer = gzopen(archive, "wb");
 	assert(writer != NULL);
-	tar_entry(writer, "hashlink-build/lib/libhl.so.2", '0', NULL, "abc");
-	tar_entry(writer, "hashlink-build/lib/libhl.so", '2', "libhl.so.2", NULL);
+	tar_entry(writer, "minta-build/lib/libminta.so.2", '0', NULL, "abc");
+	tar_entry(writer, "minta-build/lib/libminta.so", '2', "libminta.so.2", NULL);
 	unsigned char end[1024] = { 0 };
 	assert(gzwrite(writer, end, sizeof(end)) == sizeof(end));
 	assert(gzclose(writer) == Z_OK);
@@ -295,7 +295,7 @@ static void tar_archive_tests(void) {
 	assert(remove(archive) == 0);
 	writer = gzopen(archive, "wb");
 	assert(writer != NULL);
-	tar_entry(writer, "hashlink-build/../escape", '0', NULL, "abc");
+	tar_entry(writer, "minta-build/../escape", '0', NULL, "abc");
 	assert(gzwrite(writer, end, sizeof(end)) == sizeof(end));
 	assert(gzclose(writer) == Z_OK);
 	assert(!update_extract_package(archive, stage, &manifest));
@@ -362,7 +362,7 @@ static void installation_tests(void) {
 	write_test_file(path, "custom");
 	snprintf(path, sizeof(path), "%s/fmt.hdll", stage);
 	write_test_file(path, "abc");
-	snprintf(path, sizeof(path), "%s/.hl-manifest", stage);
+	snprintf(path, sizeof(path), "%s/.minta-manifest", stage);
 	write_test_file(path, "new manifest");
 	assert(update_install_release(root, 0, stage, &latest, &previous, 0) == 0);
 	int exists;
@@ -379,7 +379,7 @@ static void installation_tests(void) {
 	assert(file != NULL);
 	assert(fclose(file) == 0);
 	assert(remove(path) == 0);
-	snprintf(path, sizeof(path), "%s/.hl-manifest", root);
+	snprintf(path, sizeof(path), "%s/.minta-manifest", root);
 	file = fopen(path, "rb");
 	assert(file != NULL);
 	assert(fclose(file) == 0);
@@ -388,7 +388,7 @@ static void installation_tests(void) {
 	assert(remove(path) == 0);
 	snprintf(path, sizeof(path), "%s/fmt.hdll", stage);
 	assert(remove(path) == 0);
-	snprintf(path, sizeof(path), "%s/.hl-manifest", stage);
+	snprintf(path, sizeof(path), "%s/.minta-manifest", stage);
 	assert(remove(path) == 0);
 #ifdef _WIN32
 	assert(_rmdir(root) == 0 && _rmdir(stage) == 0);

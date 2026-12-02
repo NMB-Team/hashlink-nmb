@@ -190,22 +190,25 @@ final class Build {
 			configureArgs.push("-G");
 			configureArgs.push(configuredGenerator);
 		}
-		final hashlink = Sys.getEnv("HASHLINK");
-		if (hashlink != null && hashlink.length > 0) {
-			final hashlinkPaths = [];
-			for (path in hashlink.split(";")) {
+		var minta = Sys.getEnv("MINTA");
+		if (minta == null || minta.length == 0)
+			minta = Sys.getEnv("HASHLINK");
+
+		if (minta != null && minta.length > 0) {
+			final mintaPaths = [];
+			for (path in minta.split(";")) {
 				if (path.length == 0)
 					continue;
 
-				hashlinkPaths.push(sys.FileSystem.absolutePath(path).split("\\").join("/"));
+				mintaPaths.push(sys.FileSystem.absolutePath(path).split("\\").join("/"));
 			}
 
-			configureArgs.push("-DHASHLINK=" + hashlinkPaths.join(";"));
+			configureArgs.push("-DMINTA=" + mintaPaths.join(";"));
 		}
 
 		final nativePath = config.defines.get("hlgen.cmake.nativePath");
 		if (nativePath != null && nativePath.length > 0)
-			configureArgs.push("-DHLC_NATIVE_PATH=" + nativePath);
+			configureArgs.push("-DHLC_NATIVE_PATH=" + [for (path in nativePath.split(";")) haxe.io.Path.normalize(sys.FileSystem.absolutePath(path))].join(";"));
 		if (toolchain != null && toolchain.length > 0)
 			configureArgs.push("-DCMAKE_TOOLCHAIN_FILE=" + toolchain);
 
@@ -538,7 +541,7 @@ class Run {
 		final args = Sys.args();
 		final originalPath = args.pop();
 		final haxelibPath = Sys.getCwd() + "/";
-		Sys.setCwd(originalPath);
+		Sys.setCwd(haxe.io.Path.normalize(originalPath));
 		switch (args.shift()) {
 			case "build":
 				final output = args.shift();
@@ -554,7 +557,7 @@ class Run {
 				final output = args.shift();
 				if (StringTools.endsWith(output, ".c"))
 					return;
-				Sys.exit(Sys.command("hl", [output]));
+				Sys.exit(Sys.command("minta", [output]));
 			case cmd:
 				Sys.println("Unknown command " + cmd);
 				Sys.exit(1);

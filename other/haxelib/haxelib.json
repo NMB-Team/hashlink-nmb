@@ -1,9 +1,9 @@
 {
-	"name" : "hashlink",
-	"url" : "https://github.com/HaxeFoundation/hashlink",
+	"name" : "minta",
+	"url" : "https://github.com/NMB-Team/Minta",
 	"license" : "BSD",
 	"contributors" : ["ncannasse"],
-	"description" : "Hashlink support library.",
+	"description" : "MintaVM support library.",
 	"version" : "2.0.0",
 	"main" : "Run",
 	"releasenote" : ""

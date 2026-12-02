@@ -16,8 +16,8 @@ function(set_as_hdll target)
     if (APPLE)
         # Keep macOS HDLLs relocatable in both the build and install trees.
         # CMake otherwise embeds the absolute build/bin directory because the
-        # target links libhl. Copying such an HDLL beside another compatible
-        # VM can silently load HashLink's build-tree libhl as a second runtime.
+        # target links libminta. Copying such an HDLL beside another compatible
+        # VM can silently load MintaVM's build-tree libminta as a second runtime.
         set_target_properties(${target}.hdll PROPERTIES
             BUILD_WITH_INSTALL_RPATH TRUE
             INSTALL_RPATH "@loader_path"
@@ -82,7 +82,7 @@ if(WITH_UV)
     add_subdirectory(uv)
 endif()
 
-option(WITH_HEAPS "Build heaps.hdll." ON)
-if(WITH_HEAPS)
-    add_subdirectory(heaps)
+option(WITH_NIPA "Build nipa.hdll." ON)
+if(WITH_NIPA)
+    add_subdirectory(nipa)
 endif()

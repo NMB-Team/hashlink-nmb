@@ -214,7 +214,7 @@ target_include_directories(fmt.hdll
 )
 
 target_link_libraries(fmt.hdll
-    libhl
+    libminta
     zlib-ng::zlibstatic
     ${TurboJPEG_LIBRARIES}
     ${OGGVORBIS_LIBRARIES}

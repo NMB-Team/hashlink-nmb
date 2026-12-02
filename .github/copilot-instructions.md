@@ -1,16 +1,16 @@
-# HashLink – Copilot Agent Instructions
+# MintaVM – Copilot Agent Instructions
 
 ## Project Overview
 
-HashLink is a virtual machine for the [Haxe](https://haxe.org) programming language. It can either execute `.hl` bytecode produced by the Haxe compiler (using the `hl` binary), or compile Haxe code to C for standalone native execution (HLC mode, requiring all dependent libraries but not the `hl` binary). This repository contains:
+MintaVM is a virtual machine for the [Haxe](https://haxe.org) programming language. It can either execute `.hl` bytecode produced by the Haxe compiler (using the `minta` binary), or compile Haxe code to C for standalone native execution (HLC mode, requiring all dependent libraries but not the `minta` binary). This repository contains:
 
-- The HashLink VM (`hl` binary) and runtime library (`libhl.so`)
-- Optional native extension libraries (cross-platform: `fmt.hdll`, `ssl.hdll`, `openal.hdll`, `uv.hdll`, `mysql.hdll`, `sqlite.hdll`, `heaps.hdll`, `ui.hdll`, plus LIMEN's separately `limen.hdll`, `opengl.limen`, and `vulkan.limen`; platform-specific: LIMEN's `d3d11.limen`/`d3d12.limen` + `dlss.limen` renderers on Windows)
-- Source code of the HashLink core library (hl/libhl) in `src/` and native extension library implementations in `libs/`
+- The Minta VM (`minta` binary) and runtime library (`libminta.so`)
+- Optional native extension libraries (cross-platform: `fmt.hdll`, `ssl.hdll`, `openal.hdll`, `uv.hdll`, `mysql.hdll`, `sqlite.hdll`, `nipa.hdll`, `ui.hdll`, plus BAEL's separately `bael.hdll`, `opengl.bael`, and `vulkan.bael`; platform-specific: BAEL's `d3d11.bael`/`d3d12.bael` + `dlss.bael` renderers on Windows)
+- Source code of the MintaVM core library (hl/libminta) in `src/` and native extension library implementations in `libs/`
 - Test programs in `other/tests/`
 - CMake build support alongside the classic `Makefile`
 
-## Building HashLink on Linux
+## Building MintaVM on Linux
 
 ### Install system dependencies
 
@@ -35,25 +35,25 @@ sudo make install
 sudo ldconfig
 ```
 
-This installs the `hl` binary to `/usr/local/bin` and `libhl.so` plus the `.hdll` extension libraries to `/usr/local/lib`.
+This installs the `minta` binary to `/usr/local/bin` and `libminta.so` plus the `.hdll` extension libraries to `/usr/local/lib`.
 
 ## Compiling and Running a Haxe Program
 
-Haxe source files are compiled to HashLink bytecode with the Haxe compiler, then executed with `hl`:
+Haxe source files are compiled to MintaVM bytecode with the Haxe compiler, then executed with `minta`:
 
 ```bash
-# Compile a Haxe program to HashLink bytecode
+# Compile a Haxe program to MintaVM bytecode
 haxe --hl program.hl -cp <source-dir> -m <MainClass>
 
 # Run the bytecode
-hl program.hl
+minta program.hl
 ```
 
 Example using the test program included in the repository:
 
 ```bash
 haxe --hl hello.hl -cp other/tests -m HelloWorld
-hl hello.hl
+minta hello.hl
 ```
 
 ## Running Tests
@@ -62,7 +62,7 @@ The main test in the build workflow:
 
 ```bash
 haxe -hl hello.hl -cp other/tests -main HelloWorld -D interp
-hl hello.hl
+minta hello.hl
 ```
 
 To test the C output path:
@@ -73,7 +73,7 @@ make hlc
 ./hlc
 ```
 
-HashLink is mostly tested as part of the Haxe tests over at https://github.com/HaxeFoundation/haxe/tree/development/tests. There are several test suites:
+MintaVM is mostly tested as part of the Haxe tests over at https://github.com/HaxeFoundation/haxe/tree/development/tests. There are several test suites:
 
 - `unit/` - General Unit tests
 - `misc/hl` - Tests expected to produce failures/warnings or assert specific stdout/stderr output
@@ -89,18 +89,18 @@ HashLink is mostly tested as part of the Haxe tests over at https://github.com/H
 
 | Path | Description |
 |------|-------------|
-| `src/` | Source code of the HashLink core library (hl/libhl): JIT compiler, GC, module loader, debugger |
-| `src/hl.h` | Main public header for embedding HashLink |
-| `libs/` | Native extension libraries. Limen is installed separately with `hl limen install` or built independently in its own repository. |
+| `src/` | Source code of the MintaVM core library (hl/libminta): JIT compiler, GC, module loader, debugger |
+| `src/hl.h` | Main public header for embedding MintaVM |
+| `libs/` | Native extension libraries. Bael is installed separately with `minta bael install` or built independently in its own repository. |
 | `include/` | Vendored third-party headers and libraries. |
 | `other/tests/` | Haxe test programs |
-| `other/haxelib/` | HashLink haxelib package sources |
-| `Makefile` | Legacy HashLink build file for Linux/macOS; it does not build LIMEN |
-| `CMakeLists.txt` | Cross-platform HashLink build file |
+| `other/haxelib/` | MintaVM haxelib package sources |
+| `Makefile` | Legacy MintaVM build file for Linux/macOS; it does not build BAEL |
+| `CMakeLists.txt` | Cross-platform MintaVM build file |
 
 ## Code Style and Conventions
 
-- HashLink and generated HLC applications require **C23** mode (`-std=c23`, `-std=c2x`, or MSVC `/std:clatest`).
-- Use `${CC}` for C compilation; `${CXX}` for C++ (only in the `heaps` library).
+- MintaVM and generated HLC applications require **C23** mode (`-std=c23`, `-std=c2x`, or MSVC `/std:clatest`).
+- Use `${CC}` for C compilation; `${CXX}` for C++ (only in the `nipa` library).
 - Follow the existing pattern of adding new native functions via `HL_PRIM` macros defined in `src/hl.h`.
 - New native libraries should be placed under `libs/<name>/` and expose a `DEFINE_PRIM` table.

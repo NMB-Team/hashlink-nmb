@@ -109,7 +109,7 @@ int update_download(const char* url, const char* destination, uint64_t limit, in
 	wmemcpy(path, parts.lpszUrlPath, parts.dwUrlPathLength);
 	wmemcpy(path + parts.dwUrlPathLength, parts.lpszExtraInfo, parts.dwExtraInfoLength);
 	path[parts.dwUrlPathLength + parts.dwExtraInfoLength] = 0;
-	session = WinHttpOpen(L"HashLink-NMB-updater/1", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+	session = WinHttpOpen(L"MintaVM-updater/1", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 	if (session) {
 		WinHttpSetTimeouts(session, 10000, 10000, 30000, 30000);
 		connection = WinHttpConnect(session, host, parts.nPort, 0);
@@ -227,7 +227,7 @@ int update_download(const char* url, const char* destination, uint64_t limit, in
 #endif
 		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
 		curl_easy_setopt(curl, CURLOPT_TIMEOUT, 300L);
-		curl_easy_setopt(curl, CURLOPT_USERAGENT, "HashLink-NMB-updater/1");
+		curl_easy_setopt(curl, CURLOPT_USERAGENT, "MintaVM-updater/1");
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &output);
 		if (progress.enabled) {

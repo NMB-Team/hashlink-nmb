@@ -1,4 +1,4 @@
-# Auto-generated from hashlink's Makefile template; do not edit
+# Auto-generated from minta's Makefile template; do not edit
 
 UNAME := $(shell uname)
 CFLAGS = $(EXTRA_CFLAGS)
@@ -17,22 +17,22 @@ endif
 
 override CFLAGS := $(filter-out -std=%,$(CFLAGS)) $(C23_FLAG)
 
-ifdef HASHLINK
-CPPFLAGS += -I$(HASHLINK)/include -I$(HASHLINK)/src
-LDFLAGS += -L$(HASHLINK)/lib -L$(HASHLINK)
+ifdef MINTA
+CPPFLAGS += -I$(MINTA)/include -I$(MINTA)/src
+LDFLAGS += -L$(MINTA)/lib -L$(MINTA)
 else
-HASHLINK = /usr/local
+MINTA = /usr/local
 endif
 
-LIMEN_DIR := $(firstword $(foreach dir,$(HASHLINK)/lib $(HASHLINK)/bin $(HASHLINK),$(if $(wildcard $(dir)/*.limen),$(dir))))
-LIMEN_FILES := $(if $(LIMEN_DIR),$(wildcard $(LIMEN_DIR)/*.limen))
+BAEL_DIR := $(firstword $(foreach dir,$(MINTA)/lib $(MINTA)/bin $(MINTA),$(if $(wildcard $(dir)/*.bael),$(dir))))
+BAEL_FILES := $(if $(BAEL_DIR),$(wildcard $(BAEL_DIR)/*.bael))
 
 ifeq ($(UNAME),Darwin)
-LDLIBS = -lhl -lm::foreach libraries::::if (name == "uv"):: -luv::end:: $(HASHLINK)/lib/::name::.hdll::end::
-LDFLAGS += -rpath $(HASHLINK)/lib
+LDLIBS = -lminta -lm::foreach libraries::::if (name == "uv"):: -luv::end:: $(MINTA)/lib/::name::.hdll::end::
+LDFLAGS += -rpath $(MINTA)/lib
 else
-LDLIBS = -lhl -lm::foreach libraries::::if (name == "uv"):: -luv::end:: -l:::name::.hdll::end::
-LDFLAGS += -Wl,-rpath $(HASHLINK)/lib
+LDLIBS = -lminta -lm::foreach libraries::::if (name == "uv"):: -luv::end:: -l:::name::.hdll::end::
+LDFLAGS += -Wl,-rpath $(MINTA)/lib
 endif
 
 ifeq ($(OS),Windows_NT)
@@ -41,7 +41,7 @@ LDLIBS+=-ldbghelp
 EXE_SUFFIX=.exe
 endif
 ::if (jumboBuild == "true")::
-::name::$(EXE_SUFFIX): ::name::.c | copy-limen
+::name::$(EXE_SUFFIX): ::name::.c | copy-bael
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(LDLIBS)
 ::else::
 SRC_FILES=::foreach cfiles:: \
@@ -55,7 +55,7 @@ RSP_FILE = objects.txt
 $(shell rm -f $(RSP_FILE))
 $(foreach o,$(OBJ_FILES),$(eval $(shell printf '%s\n' '$(o)' >> $(RSP_FILE))))
 
-::name::$(EXE_SUFFIX): $(OBJ_FILES) | copy-limen
+::name::$(EXE_SUFFIX): $(OBJ_FILES) | copy-bael
 	$(CC) @$(RSP_FILE) -o $@ $(LDFLAGS) $(LDLIBS)
 
 -include $(DEP_FILES)
@@ -64,9 +64,9 @@ $(foreach o,$(OBJ_FILES),$(eval $(shell printf '%s\n' '$(o)' >> $(RSP_FILE))))
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c ::relDir::$*.c -o $@
 ::end::
-.PHONY: copy-limen
-copy-limen:
-	$(if $(LIMEN_FILES),cp $(LIMEN_FILES) .)
+.PHONY: copy-bael
+copy-bael:
+	$(if $(BAEL_FILES),cp $(BAEL_FILES) .)
 
 clean:
 	find . \( -name '*.o' -o -name '*.d' \) -delete

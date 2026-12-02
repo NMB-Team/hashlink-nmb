@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <ProjectGuid>{C6213FBF-BC2B-4235-A827-84A60E848C52}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <RootNamespace>libhl</RootNamespace>
+    <RootNamespace>libminta</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -92,7 +92,7 @@
       </PrecompiledHeader>
       <WarningLevel>EnableAllWarnings</WarningLevel>
       <Optimization>Disabled</Optimization>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;LIBHL_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;LIBMINTA_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/wd4054 /wd4456 /wd4702 /wd4100 /wd4457 /wd4820 /wd5045 /wd4242 /wd4244 /wd4389 /wd4701 /wd4706 /wd4711 %(AdditionalOptions)</AdditionalOptions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
@@ -111,7 +111,7 @@
       </PrecompiledHeader>
       <WarningLevel>EnableAllWarnings</WarningLevel>
       <Optimization>Disabled</Optimization>
-      <PreprocessorDefinitions>_DEBUG;_WINDOWS;_USRDLL;LIBHL_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;_USRDLL;LIBMINTA_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/wd4054 /wd4456 /wd4702 /wd4100 /wd4457 /wd4820 /wd5045 /wd4242 /wd4244 /wd4389 /wd4701 /wd4706 /wd4711 %(AdditionalOptions)</AdditionalOptions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
@@ -132,7 +132,7 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;LIBHL_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;LIBMINTA_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/wd4054 /wd4456 /wd4702 /wd4100 /wd4457 /wd4820 /wd5045 /wd4242 /wd4244 /wd4389 /wd4701 /wd4706 /wd4711 %(AdditionalOptions)</AdditionalOptions>
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <ConformanceMode>true</ConformanceMode>
@@ -154,7 +154,7 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_USRDLL;LIBHL_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_USRDLL;LIBMINTA_EXPORTS;HAVE_CONFIG_H;PCRE2_CODE_UNIT_WIDTH=16;PCRE2_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/wd4054 /wd4456 /wd4702 /wd4100 /wd4457 /wd4820 /wd5045 /wd4242 /wd4244 /wd4389 /wd4701 /wd4706 /wd4711 %(AdditionalOptions)</AdditionalOptions>
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <ConformanceMode>true</ConformanceMode>
@@ -236,4 +236,15 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <Target Name="BuildLibHlCompatibility" AfterTargets="Build"
+          Inputs="$(TargetPath);$(ProjectDir)other\cmake\libhl_compat.cmake"
+          Outputs="$(OutDir)libhl.dll;$(OutDir)libhl.lib">
+    <PropertyGroup>
+      <_MintaLinkArch Condition="'$(Platform)' == 'Win32'">x86</_MintaLinkArch>
+      <_MintaLinkArch Condition="'$(Platform)' == 'x64'">x64</_MintaLinkArch>
+      <_MintaLinker>$(VCToolsInstallDir)bin\Hostx64\$(_MintaLinkArch)\link.exe</_MintaLinker>
+    </PropertyGroup>
+    <Exec Command="cmake &quot;-DMINTA_COMPAT_EXPORT_SOURCE=$(TargetPath)&quot; &quot;-DMINTA_COMPAT_EXPORT_TOOL=$(_MintaLinker)&quot; -DMINTA_COMPAT_MSVC=TRUE &quot;-DMINTA_COMPAT_DEFINITION=$(IntDir)libhl_compat.def&quot; -P &quot;$(ProjectDir)other\cmake\libhl_compat.cmake&quot;" />
+    <Exec Command="&quot;$(_MintaLinker)&quot; /NOLOGO /DLL /NOENTRY /IGNORE:4001 /MACHINE:$(_MintaLinkArch) /DEF:&quot;$(IntDir)libhl_compat.def&quot; /OUT:&quot;$(OutDir)libhl.dll&quot; /IMPLIB:&quot;$(OutDir)libhl.lib&quot;" />
+  </Target>
 </Project>

@@ -21,25 +21,25 @@
 
 #include "../hl.h"
 
-#define UPDATE_BASE "https://github.com/NMB-Team/hashlink-nmb/releases/download/latest/"
-#define UPDATE_RELEASE_API "https://api.github.com/repos/NMB-Team/hashlink-nmb/releases/tags/latest"
+#define UPDATE_BASE "https://github.com/NMB-Team/minta/releases/download/latest/"
+#define UPDATE_RELEASE_API "https://api.github.com/repos/NMB-Team/minta/releases/tags/latest"
 
 static int fail(const char* message) {
 	fprintf(stderr, "Update failed: %s\n", message);
 	return 1;
 }
 
-static int hashlink_owned(const char* root, int prefix, const update_manifest* latest, const update_manifest* previous) {
-	update_manifest limen = { 0 };
+static int minta_owned(const char* root, int prefix, const update_manifest* latest, const update_manifest* previous) {
+	update_manifest bael = { 0 };
 	char path[UPDATE_PATH_MAX];
 	uint64_t size;
 	int regular;
-	if (!update_path_join(path, sizeof(path), root, ".limen-manifest") || !update_safe_target(root, path))
+	if (!update_path_join(path, sizeof(path), root, ".bael-manifest") || !update_safe_target(root, path))
 		return 0;
-	if (update_file_info(path, &size, &regular) && (!regular || !update_load_manifest(path, &limen)))
+	if (update_file_info(path, &size, &regular) && (!regular || !update_load_manifest(path, &bael)))
 		return 0;
-	int owned = update_package_owned(root, prefix, latest, &limen) && update_package_owned(root, prefix, previous, &limen);
-	update_free_manifest(&limen);
+	int owned = update_package_owned(root, prefix, latest, &bael) && update_package_owned(root, prefix, previous, &bael);
+	update_free_manifest(&bael);
 	return owned;
 }
 
@@ -48,9 +48,9 @@ int update_install_release(const char* root, int prefix, const char* stage, cons
 	const char* executable;
 	if (!update_select_platform(platform, &executable))
 		return fail("unsupported platform");
-	if (!hashlink_owned(root, prefix, latest, previous))
-		return fail("Limen ownership conflict, invalid manifest, or unsafe managed path");
-	return update_apply_release(root, prefix, stage, latest, previous, force, ".hl-manifest", executable);
+	if (!minta_owned(root, prefix, latest, previous))
+		return fail("Bael ownership conflict, invalid manifest, or unsafe managed path");
+	return update_apply_release(root, prefix, stage, latest, previous, force, ".minta-manifest", executable);
 }
 
 #ifdef _WIN32
@@ -170,7 +170,7 @@ static int valid_helper_paths(const char* root, const char* stage, int cleanup) 
 	char executable[UPDATE_PATH_MAX], expected[UPDATE_PATH_MAX];
 	if (!normalized_windows_path(root) || !normalized_windows_path(stage))
 		return 0;
-	if (!update_executable_path(executable, sizeof(executable)) || !update_path_join(expected, sizeof(expected), cleanup ? root : stage, "hl.exe"))
+	if (!update_executable_path(executable, sizeof(executable)) || !update_path_join(expected, sizeof(expected), cleanup ? root : stage, "minta.exe"))
 		return 0;
 	if (_stricmp(executable, expected) != 0)
 		return 0;
@@ -190,7 +190,7 @@ static int valid_helper_paths(const char* root, const char* stage, int cleanup) 
 		return 0;
 	char owner_path[UPDATE_PATH_MAX], *owner = nullptr;
 	size_t owner_length;
-	if (!update_path_join(owner_path, sizeof(owner_path), stage, ".hl-update-owner") || !update_read_file(owner_path, &owner, UPDATE_PATH_MAX, &owner_length))
+	if (!update_path_join(owner_path, sizeof(owner_path), stage, ".minta-update-owner") || !update_read_file(owner_path, &owner, UPDATE_PATH_MAX, &owner_length))
 		return 0;
 	int owned = owner_length == strlen(root) && _stricmp(owner, root) == 0;
 	free(owner);
@@ -203,7 +203,7 @@ static int valid_helper_paths(const char* root, const char* stage, int cleanup) 
 static int verify_installed_hl(const char* root) {
 	char executable[UPDATE_PATH_MAX];
 
-	if (!update_path_join(executable, sizeof(executable), root, "hl.exe"))
+	if (!update_path_join(executable, sizeof(executable), root, "minta.exe"))
 		return 0;
 
 	wchar_t* program = update_to_wide(executable);
@@ -280,19 +280,19 @@ static int internal_command(int argc, const wchar_t* const* argv) {
 		free(root);
 		free(stage);
 		if (!verify_ok)
-			return fail("HashLink was installed, but the verification run failed");
+			return fail("MintaVM was installed, but the verification run failed");
 		return 0;
 	}
 	char manifest_path[UPDATE_PATH_MAX], platform[24];
 	const char* executable;
 	update_manifest latest = { 0 }, previous = { 0 };
 	int result = 1;
-	if (!update_path_join(manifest_path, sizeof(manifest_path), stage, ".hl-manifest") || !update_load_manifest(manifest_path, &latest) || !update_select_platform(platform, &executable) || strcmp(latest.platform, platform) || !update_verify_stage(stage, &latest))
+	if (!update_path_join(manifest_path, sizeof(manifest_path), stage, ".minta-manifest") || !update_load_manifest(manifest_path, &latest) || !update_select_platform(platform, &executable) || strcmp(latest.platform, platform) || !update_verify_stage(stage, &latest))
 		goto done;
 	const update_file* staged_executable = update_find_file(&latest, executable);
 	if (!staged_executable || !staged_executable->executable)
 		goto done;
-	if (!update_path_join(manifest_path, sizeof(manifest_path), root, ".hl-manifest"))
+	if (!update_path_join(manifest_path, sizeof(manifest_path), root, ".minta-manifest"))
 		goto done;
 	uint64_t size;
 	int regular;
@@ -304,7 +304,7 @@ static int internal_command(int argc, const wchar_t* const* argv) {
 	result = update_install_release(root, prefix, stage, &latest, &previous, 1);
 	if (result == 0) {
 		char installed[UPDATE_PATH_MAX];
-		if (!update_path_join(installed, sizeof(installed), root, "hl.exe") || !spawn_helper(installed, "--internal-update-cleanup", GetCurrentProcessId(), root, stage))
+		if (!update_path_join(installed, sizeof(installed), root, "minta.exe") || !spawn_helper(installed, "--internal-update-cleanup", GetCurrentProcessId(), root, stage))
 			fprintf(stderr, "Update succeeded, but automatic staging cleanup could not start: %s\n", stage);
 	}
 done:
@@ -339,14 +339,14 @@ int hl_update_command(int argc,
 	int check = argc == 3 && strcmp(argv[2], "--check") == 0;
 #endif
 	if (argc > 3 || (argc == 3 && !force && !check))
-		return fail("usage: hl update [--force | --check]");
+		return fail("usage: minta update [--force | --check]");
 	char platform[24], root[UPDATE_PATH_MAX], stage[UPDATE_PATH_MAX];
 	const char* executable;
 	int prefix;
 	if (!update_select_platform(platform, &executable))
 		return fail("self-update is not supported on this platform");
 	if (!update_current_root(root, &prefix))
-		return fail("could not resolve the running hl executable");
+		return fail("could not resolve the running minta executable");
 	if (!update_create_stage(stage))
 		return fail("could not create a staging directory");
 	if (!update_write_stage_owner(stage, root)) {
@@ -357,10 +357,10 @@ int hl_update_command(int argc,
 	update_manifest latest = { 0 }, previous = { 0 };
 	char name[128], package_name[128], manifest_path[UPDATE_PATH_MAX], local_path[UPDATE_PATH_MAX];
 	char package_hash[65];
-	snprintf(name, sizeof(name), "hashlink-latest-%s.manifest", platform);
-	snprintf(package_name, sizeof(package_name), "hashlink-latest-%s.%s", platform, strcmp(platform, "win64") == 0 ? "zip" : "tar.gz");
-	if (!update_path_join(manifest_path, sizeof(manifest_path), stage, ".hl-manifest") ||
-	    !update_fetch_manifest(UPDATE_RELEASE_API, UPDATE_BASE, name, package_name, stage, ".hl-manifest", &latest, package_hash)) {
+	snprintf(name, sizeof(name), "minta-latest-%s.manifest", platform);
+	snprintf(package_name, sizeof(package_name), "minta-latest-%s.%s", platform, strcmp(platform, "win64") == 0 ? "zip" : "tar.gz");
+	if (!update_path_join(manifest_path, sizeof(manifest_path), stage, ".minta-manifest") ||
+	    !update_fetch_manifest(UPDATE_RELEASE_API, UPDATE_BASE, name, package_name, stage, ".minta-manifest", &latest, package_hash)) {
 		fail("release metadata, manifest download, SHA-256, or format verification failed");
 		goto done;
 	}
@@ -369,7 +369,7 @@ int hl_update_command(int argc,
 		fail("release manifest does not match this platform");
 		goto done;
 	}
-	if (!update_path_join(local_path, sizeof(local_path), root, ".hl-manifest"))
+	if (!update_path_join(local_path, sizeof(local_path), root, ".minta-manifest"))
 		goto done;
 	uint64_t size;
 	int regular;
@@ -382,14 +382,14 @@ int hl_update_command(int argc,
 		goto done;
 	}
 	if (previous.count && !update_find_file(&previous, executable)) {
-		fail("installed manifest has no hl executable");
+		fail("installed manifest has no minta executable");
 		goto done;
 	}
-	if (!hashlink_owned(root, prefix, &latest, &previous)) {
-		fail("Limen ownership conflict, invalid manifest, or unsafe managed path");
+	if (!minta_owned(root, prefix, &latest, &previous)) {
+		fail("Bael ownership conflict, invalid manifest, or unsafe managed path");
 		goto done;
 	}
-	printf("HashLink NMB updater\n\nCurrent: %.7s\nLatest:  %.7s\n\nChecking installation...\n", current_commit, latest.commit);
+	printf("MintaVM updater\n\nCurrent: %.7s\nLatest:  %.7s\n\nChecking installation...\n", current_commit, latest.commit);
 	size_t changes = 0;
 	size_t conflicts = 0;
 	for (size_t i = 0; i < latest.count; i++) {
@@ -463,18 +463,18 @@ int hl_update_command(int argc,
 #ifdef _WIN32
 	char staged_executable[UPDATE_PATH_MAX];
 
-	if (!update_path_join(staged_executable, sizeof(staged_executable), stage, "hl.exe") || !spawn_helper(staged_executable, "--internal-update-apply", GetCurrentProcessId(), root, stage)) {
+	if (!update_path_join(staged_executable, sizeof(staged_executable), stage, "minta.exe") || !spawn_helper(staged_executable, "--internal-update-apply", GetCurrentProcessId(), root, stage)) {
 		fail("could not start the verified update helper");
 		goto done;
 	}
 
-	puts("Update installed; Try to use `hl` again.");
+	puts("Update installed; Try to use `minta` again.");
 	result = 0;
 	stage[0] = 0;
 #else
 	result = update_install_release(root, prefix, stage, &latest, &previous, force);
 	if (result == 0)
-		puts("HashLink updated successfully.");
+		puts("MintaVM updated successfully.");
 #endif
 done:
 	update_free_manifest(&latest);

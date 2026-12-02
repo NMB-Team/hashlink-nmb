@@ -103,7 +103,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved)
 	/* Try to retrieve local reference to our Activity class */
 	cls = (*env)->FindClass(env, HL_ANDROID_ACTIVITY);
 	if (!cls) {
-		__android_log_print(ANDROID_LOG_ERROR, HL_JNI_LOG_TAG, "Error cannot find HashLink Activity class");
+		__android_log_print(ANDROID_LOG_ERROR, HL_JNI_LOG_TAG, "Error cannot find MintaVM Activity class");
 	}
 
 	/* Create a global reference for our Activity class */

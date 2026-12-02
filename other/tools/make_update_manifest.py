@@ -31,13 +31,13 @@ def relative_path(name, platform):
 			or not name.isascii() or any(ord(ch) < 32 or ord(ch) > 126 or ch in '\\:<>"|?*' for ch in name)):
 		raise ValueError(f"unsafe archive path: {name}")
 	parts = parts[1:]
-	if parts[0] in ("lib", "lib64") or (parts[0] == "bin" and (platform == "win64" or parts[1:] == ["hl"])):
+	if parts[0] in ("lib", "lib64") or (parts[0] == "bin" and (platform == "win64" or parts[1:] == ["minta"])):
 		parts = parts[1:]
 	if not parts:
 		raise ValueError(f"empty archive path: {name}")
 	path = "/".join(parts)
 	if (len(path) > 512 or not path.isascii() or any(ord(ch) < 32 or ord(ch) > 126 or ch in '\\:<>"|?*' for ch in path)
-			or path.startswith(".hl-")):
+			or path.startswith(".minta-")):
 		raise ValueError(f"unsupported updater path: {path}")
 	return path
 
@@ -51,7 +51,7 @@ def main():
 	if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit):
 		raise ValueError("release commit must be a lowercase full SHA")
 
-	manifest_path = output / f"hashlink-latest-{platform}.manifest"
+	manifest_path = output / f"minta-latest-{platform}.manifest"
 	records = []
 	seen = set()
 	install_paths = set()
@@ -64,7 +64,7 @@ def main():
 			raise ValueError(f"duplicate portable install path: {install_path}")
 		seen.add(path)
 		install_paths.add(install_path)
-		executable = executable or path in ("hl", "hl.exe")
+		executable = executable or path in ("minta", "minta.exe")
 		digest = hashlib.sha256()
 		size = 0
 		while chunk := source.read(1024 * 1024):
@@ -72,8 +72,8 @@ def main():
 			size += len(chunk)
 		records.append((path, digest.hexdigest(), size, "executable" if executable else "-"))
 
-	if ("hl.exe" if platform == "win64" else "hl") not in seen:
-		raise ValueError("package has no hl executable")
+	if ("minta.exe" if platform == "win64" else "minta") not in seen:
+		raise ValueError("package has no minta executable")
 	with manifest_path.open("w", encoding="utf-8", newline="\n") as manifest:
 		manifest.write(f"format\t1\nplatform\t{platform}\ncommit\t{commit}\n\n")
 		for path, digest, size, flags in sorted(records):

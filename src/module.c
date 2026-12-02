@@ -831,12 +831,12 @@ static void *resolve_library( const char *lib, bool is_opt ) {
 	if( strcmp(lib,"std") == 0 ) {
 #	ifdef HL_WIN
 #		ifdef HL_64
-		h = dlopen("libhl64.dll",RTLD_LAZY);
-		if( h == nullptr ) h = dlopen("libhl.dll",RTLD_LAZY);
+		h = dlopen("libminta64.dll",RTLD_LAZY);
+		if( h == nullptr ) h = dlopen("libminta.dll",RTLD_LAZY);
 #		else
-		h = dlopen("libhl.dll",RTLD_LAZY);
+		h = dlopen("libminta.dll",RTLD_LAZY);
 #		endif
-		if( h == nullptr && !is_opt ) hl_fatal1("Failed to load library %s","libhl.dll");
+		if( h == nullptr && !is_opt ) hl_fatal1("Failed to load library %s","libminta.dll");
 		return h;
 #	else
 		return RTLD_DEFAULT;

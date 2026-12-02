@@ -28,7 +28,7 @@
 #ifdef HL_ANDROID
 #	include <android/log.h>
 #	ifndef HL_ANDROID_LOG_TAG
-#		define HL_ANDROID_LOG_TAG "hl"
+#		define HL_ANDROID_LOG_TAG "MintaVM"
 #	endif
 #	ifndef HL_ANDROID_LOG_LEVEL
 #		define HL_ANDROID_LOG_LEVEL ANDROID_LOG_DEBUG

@@ -1,1 +1,1 @@
-# zlib-ng includes CPack unconditionally, but HashLink has already configured top-level packaging.
+# zlib-ng includes CPack unconditionally, but MintaVM has already configured top-level packaging.

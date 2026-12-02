@@ -4,8 +4,8 @@
 		<compilerflag value="/std:clatest" if="MSVC_VER" />
 		<compilerflag value="-DHL_MAKE" />
 		<compilerflag value="-I$$makePath(::relDir::)" />
-		<compilerflag value="-I${HASHLINK}/src" if="HASHLINK" />
-		<compilerflag value="-I${HASHLINK}/include" if="HASHLINK" />
+		<compilerflag value="-I${MINTA}/src" if="MINTA" />
+		<compilerflag value="-I${MINTA}/include" if="MINTA" />
 ::foreach hfiles::
 		<depend name="::relDir::::path::" />::end::
 ::foreach cfiles::
@@ -17,11 +17,11 @@
 	<target id="default" output="::name::" tool="linker" toolid="exe">
 		<files id="::name::" />
 
-		<libpath name="${HASHLINK}" if="HASHLINK" />
-		<libpath name="${HASHLINK}/lib" if="HASHLINK" />
+		<libpath name="${MINTA}" if="MINTA" />
+		<libpath name="${MINTA}/lib" if="MINTA" />
 
 		<section unless="windows">
-			<lib name="-lhl" />
+			<lib name="-lminta" />
 			<lib name="-lm" />
 			<lib name="-luv" />
 ::foreach libraries::
@@ -29,10 +29,10 @@
 		</section>
 
 		<section if="windows">
-			<libpath name="${HASHLINK}${ARCH_DIR}/Debug" if="debug HASHLINK" />
-			<libpath name="${HASHLINK}${ARCH_DIR}/Release" if="HASHLINK" unless="debug" />
+			<libpath name="${MINTA}${ARCH_DIR}/Debug" if="debug MINTA" />
+			<libpath name="${MINTA}${ARCH_DIR}/Release" if="MINTA" unless="debug" />
 
-			<lib name="libhl.lib" />
+			<lib name="libminta.lib" />
 ::foreach libraries::
 			<lib name="::name::.lib" />::end::
 		</section>

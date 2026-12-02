@@ -1,3 +1,3 @@
 cd bin
-..\..\..\..\Debug\hl.exe test.b
+..\..\..\..\Debug\minta.exe test.b
 pause

@@ -154,7 +154,7 @@ bool hl_trace_start(const char *filename) {
 	trace_first = true;
 	trace_write("{\"traceEvents\":[\n");
 	trace_set_active(1);
-	trace_event("metadata","process_name",'M',0,"name","HashLink",nullptr);
+	trace_event("metadata","process_name",'M',0,"name","MintaVM",nullptr);
 	trace_event("metadata","thread_name",'M',-1,"name","GPU (CPU submission anchored)",nullptr);
 	return true;
 }
