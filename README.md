@@ -26,21 +26,20 @@ Here's the dependencies that you install in order to compile all the libraries:
 
 To install all dependencies on the latest **Ubuntu**, for example:
 
-`sudo apt-get install libpng-dev libturbojpeg-dev libvorbis-dev libopenal-dev libmbedtls-dev libuv1-dev libsqlite3-dev libcurl4-openssl-dev`
+`sudo apt-get install cmake libpng-dev libturbojpeg-dev libvorbis-dev libopenal-dev libmbedtls-dev libuv1-dev libsqlite3-dev libcurl4-openssl-dev`
 
 For 16.04, see [this note](https://hashlink.haxe.org).
 
 To install all dependencies on the latest **Fedora**, for example:
 
-`sudo dnf install libpng-devel turbojpeg-devel libvorbis-devel openal-soft-devel mbedtls-devel libuv-devel sqlite-devel libcurl-devel`
+`sudo dnf install cmake libpng-devel turbojpeg-devel libvorbis-devel openal-soft-devel mbedtls-devel libuv-devel sqlite-devel libcurl-devel`
 
 **And on OSX:**
 
 `brew bundle` to install the dependencies listed in [Brewfile](Brewfile).
 
-Once dependencies are installed you can simply call:
-
-`make`
+Once the system dependencies are installed, run `make`. The first build uses
+CMake to download the pinned zlib-ng and minizip-ng sources into `include/`.
 
 To be able to use minta binary with the debugger you can then call:
 
@@ -75,6 +74,9 @@ also runs MintaVM; `minta` is the primary command.
 ## Building on Windows
 
 Open `minta.sln` using Visual Studio C++, or use CMake to build MintaVM. Bael is installed separately.
+
+Before building `minta.sln` from a fresh checkout, download the pinned zlib-ng
+and minizip-ng sources with `cmake -S other/cmake/archive-sources -B build-archive-sources`.
 
 MSVC builds use `/std:clatest` and require a toolset with C23 `typeof` support; the existing MintaVM headers provide MSVC's `nullptr` compatibility definition.
 

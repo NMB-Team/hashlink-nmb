@@ -295,25 +295,10 @@ else()
 endif()
 
 include(other/cmake/libhl_compat.cmake)
+add_subdirectory(other/cmake/archive-sources)
 
 function(add_updater_zlibng)
     set(_zlibng_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/include/zlib-ng")
-    if(NOT EXISTS "${_zlibng_source_dir}/CMakeLists.txt")
-        include(FetchContent)
-        FetchContent_Declare(update_zlibng
-            URL https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.3.3.tar.gz
-            URL_HASH SHA256=f9c65aa9c852eb8255b636fd9f07ce1c406f061ec19a2e7d508b318ca0c907d1
-            SOURCE_DIR "${_zlibng_source_dir}"
-        )
-        if(POLICY CMP0169)
-            cmake_policy(PUSH)
-            cmake_policy(SET CMP0169 OLD)
-        endif()
-        FetchContent_Populate(update_zlibng)
-        if(POLICY CMP0169)
-            cmake_policy(POP)
-        endif()
-    endif()
     set(BUILD_SHARED_LIBS OFF)
     set(BUILD_TESTING OFF)
     set(INSTALL_UTILS OFF)
@@ -332,22 +317,6 @@ endfunction()
 add_updater_zlibng()
 
 set(_minizipng_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/include/minizip-ng")
-if(NOT EXISTS "${_minizipng_source_dir}/mz_zip_rw.c")
-    include(FetchContent)
-    FetchContent_Declare(update_minizipng
-        URL https://github.com/zlib-ng/minizip-ng/archive/refs/tags/4.2.2.tar.gz
-        URL_HASH SHA256=71af7b9799856d8b03619df3949e9c1be9703f8de0795af71399ba283cb27aac
-        SOURCE_DIR "${_minizipng_source_dir}"
-    )
-    if(POLICY CMP0169)
-        cmake_policy(PUSH)
-        cmake_policy(SET CMP0169 OLD)
-    endif()
-    FetchContent_Populate(update_minizipng)
-    if(POLICY CMP0169)
-        cmake_policy(POP)
-    endif()
-endif()
 
 set(UPDATER_SOURCES
     src/update/update.c

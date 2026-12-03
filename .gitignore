@@ -24,6 +24,7 @@ x64
 .cache
 .vs
 /hl
+/minta
 /include/openal
 /include/zlib-ng
 /include/minizip-ng

@@ -41,6 +41,9 @@
     <ClCompile Include="include\zlib-ng\deflate_slow.c" />
     <ClCompile Include="include\zlib-ng\deflate_stored.c" />
     <ClCompile Include="include\zlib-ng\functable.c" />
+    <ClCompile Include="include\zlib-ng\gzlib.c" />
+    <ClCompile Include="include\zlib-ng\gzread.c" />
+    <ClCompile Include="include\zlib-ng\gzwrite.c" />
     <ClCompile Include="include\zlib-ng\infback.c" />
     <ClCompile Include="include\zlib-ng\inflate.c" />
     <ClCompile Include="include\zlib-ng\inftrees.c" />

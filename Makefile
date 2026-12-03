@@ -61,7 +61,7 @@ $(MINIZIP_OBJ): CPPFLAGS += -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE
 endif
 HL_OBJ = src/code.o src/jit.o src/jit_emit.o src/jit_regs.o $(HL_JIT_BACKEND_OBJ) src/jit_dump.o src/main.o src/module.o src/reload.o src/debugger.o src/profile.o \
 	$(UPDATER_OBJ) $(MINIZIP_OBJ) $(ZLIB_NG_OBJ)
-$(UPDATER_OBJ): CPPFLAGS += -I include/zlib-ng-compat -I include/zlib-ng
+$(UPDATER_OBJ): CPPFLAGS += -I src/update -I include/zlib-ng-compat -I include/zlib-ng
 $(MINIZIP_OBJ): CPPFLAGS += -I src/update -I include/minizip-ng -I include/zlib-ng-compat -I include/zlib-ng
 
 FMT_CPPFLAGS = -I include/mikktspace -I include/minimp3 -I include/spng -I include/zlib-ng-compat -I include/zlib-ng
@@ -77,12 +77,15 @@ ZLIB_NG_OBJ = include/zlib-ng/arch/generic/adler32_c.o include/zlib-ng/arch/gene
 	include/zlib-ng/deflate.o include/zlib-ng/deflate_fast.o include/zlib-ng/deflate_huff.o \
 	include/zlib-ng/deflate_medium.o include/zlib-ng/deflate_quick.o include/zlib-ng/deflate_rle.o \
 	include/zlib-ng/deflate_slow.o include/zlib-ng/deflate_stored.o include/zlib-ng/functable.o \
-	include/zlib-ng/infback.o \
+	include/zlib-ng/gzlib.o include/zlib-ng/gzread.o include/zlib-ng/gzwrite.o include/zlib-ng/infback.o \
 	include/zlib-ng/inflate.o include/zlib-ng/inftrees.o include/zlib-ng/insert_string.o \
 	include/zlib-ng/insert_string_roll.o include/zlib-ng/trees.o include/zlib-ng/uncompr.o \
 	include/zlib-ng/zutil.o include/zlib-ng/arch/generic/crc32_chorba_c.o
 FMT += $(ZLIB_NG_OBJ)
 $(ZLIB_NG_OBJ): CPPFLAGS += -I include/zlib-ng-compat -I include/zlib-ng -D ZLIB_COMPAT -D NO_FSEEKO -D WITH_ALL_FALLBACKS
+ifneq ($(OS),Windows_NT)
+$(filter include/zlib-ng/gz%.o,$(ZLIB_NG_OBJ)): CPPFLAGS += -DZ_HAVE_UNISTD_H
+endif
 
 OPENAL = libs/openal/openal.o
 
@@ -201,6 +204,7 @@ BREW_PREFIX := $(shell brew --prefix)
 BREW_OPENAL_PREFIX := $(shell brew --prefix openal-soft)
 CFLAGS += -arch $(ARCH)
 CPPFLAGS += -I include -I $(BREW_PREFIX)/include
+$(MINIZIP_OBJ): CPPFLAGS += -D_DARWIN_C_SOURCE
 
 OPENAL_CPPFLAGS = -I $(BREW_OPENAL_PREFIX)/include -Dopenal_soft
 
@@ -276,6 +280,27 @@ MINTA_COMPAT = libhl.so libhl.so.1 libhl.so.2
 endif
 
 all: $(LIBMINTA) $(MINTA_COMPAT) libs $(HL) $(MINTA_COMPAT_COMMAND)
+
+ZLIB_NG_SOURCES = $(ZLIB_NG_OBJ:.o=.c)
+MINIZIP_SOURCES = $(MINIZIP_OBJ:.o=.c)
+MISSING_ZLIB_NG_SOURCES := $(filter-out $(wildcard $(ZLIB_NG_SOURCES)),$(ZLIB_NG_SOURCES))
+MISSING_MINIZIP_SOURCES := $(filter-out $(wildcard $(MINIZIP_SOURCES)),$(MINIZIP_SOURCES))
+MISSING_ARCHIVE_SOURCES := $(MISSING_ZLIB_NG_SOURCES) $(MISSING_MINIZIP_SOURCES)
+
+ifneq ($(strip $(MISSING_ARCHIVE_SOURCES)),)
+$(MISSING_ARCHIVE_SOURCES): | archive-sources
+	@test -f $@
+
+$(UPDATER_OBJ) $(MINIZIP_OBJ): | archive-sources
+
+ifneq ($(MISSING_ZLIB_NG_SOURCES),)
+$(FMT): | archive-sources
+endif
+
+.PHONY: archive-sources
+archive-sources:
+	cmake -S other/cmake/archive-sources -B build-archive-sources
+endif
 
 ifeq ($(OS),Windows_NT)
 OBJDUMP ?= objdump
